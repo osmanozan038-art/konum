@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konumu telsize gönder</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; background: #0b1220; color: #e8edf5; max-width: 480px; margin-inline: auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: #9aa7bd; }
+  button { width: 100%; padding: 14px; margin: 6px 0; font-size: 17px; border: 0; border-radius: 10px; background: #2882ff; color: #fff; }
+  button.alt { background: #26334d; }
+  button:disabled { opacity: .45; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #33425f; background: #121b2e; color: #fff; }
+  .box { background: #121b2e; border-radius: 10px; padding: 12px; margin: 10px 0; }
+  .ok { color: #4be08a; } .bad { color: #ff7a7a; }
+  #log { white-space: pre-wrap; font: 13px/1.4 ui-monospace, monospace; color: #9aa7bd; min-height: 4em; }
+  label { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+</style>
+</head>
+<body>
+<h1>Konumu telsize gönder</h1>
+<p class="sub">Telefonun GPS'inden APRS konumunu UV-5R Mini'ye yazar. Gönderme (TX) yapmaz.</p>
+
+<div class="box">
+  <div id="durum">Telsize bağlı değil.</div>
+  <button id="bagla">1. Telsize bağlan (Bluetooth)</button>
+  <button id="kablo" class="alt">Kabloyla bağlan (bilgisayar)</button>
+</div>
+
+<div class="box">
+  <button id="gonder" disabled>2. Konumumu al ve telsize yaz</button>
+  <label><input type="checkbox" id="otomatik" disabled> Otomatik: 60 sn'de bir, 150 m'den fazla gidince</label>
+  <div id="konum">Konum henüz alınmadı.</div>
+</div>
+
+<div class="box">
+  <div>GPS çalışmazsa koordinatı elle yapıştır (ör. Haritalar'dan: <code>38.70167, 35.55667</code>)</div>
+  <input type="text" id="elle" inputmode="decimal" placeholder="enlem, boylam">
+  <button id="elleGonder" class="alt" disabled>Yapıştırdığımı telsize yaz</button>
+</div>
+
+<div class="box"><div id="log"></div></div>
+
+<script>
+const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e', NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e', NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const ID_LAT = 206, ID_LON = 207;          // telsizdeki APRS LATITUDE / APRS LONGITUDE ayarları
+const $ = id => document.getElementById(id);
+const log = s => { $('log').textContent = s + '\n' + $('log').textContent; };
+
+let link = null, watchId = null, last = null;   // last: en son telsize yazılan {lat, lon, t}
+
+// ---- bağlantı: telsizin satır protokolü ("!komut" gider, "@..." satırları döner)
+class Link {
+  constructor(write) { this.write = write; this.buf = ''; this.lines = []; this.wait = null; }
+  feed(text) {
+    this.buf += text;
+    let i;
+    while ((i = this.buf.indexOf('\n')) >= 0) {
+      const l = this.buf.slice(0, i).trim(); this.buf = this.buf.slice(i + 1);
+      if (!l.startsWith('@')) continue;
+      this.lines.push(l);
+      if ((l === '@ok' || l.startsWith('@err')) && this.wait) { this.wait(); this.wait = null; }
+    }
+  }
+  async cmd(c) {
+    this.lines = [];
+    const done = new Promise((res, rej) => { this.wait = res; setTimeout(() => rej(new Error('telsiz cevap vermedi')), 5000); });
+    await this.write('\r\n!' + c + '\r\n');
+    await done;
+    const out = this.lines.slice();
+    const err = out.find(l => l.startsWith('@err'));
+    if (err) throw new Error(err.replace(/^@err\s*/, '') || 'telsiz reddetti');
+    return out;
+  }
+}
+
+async function bleConnect() {
+  // telsiz adını ve servisini her zaman yayınlamaz: önce servise göre, bulunmazsa tüm cihazlardan seç (resmî sayfa da böyle)
+  const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [NUS] }], optionalServices: [NUS] })
+    .catch(() => navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [NUS] }));
+  const gatt = await dev.gatt.connect();
+  const svc = await gatt.getPrimaryService(NUS);
+  const rx = await svc.getCharacteristic(NUS_RX), tx = await svc.getCharacteristic(NUS_TX);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  link = new Link(async s => { const b = enc.encode(s); for (let i = 0; i < b.length; i += 20) await rx.writeValueWithoutResponse(b.subarray(i, i + 20)); });
+  tx.addEventListener('characteristicvaluechanged', e => link.feed(dec.decode(e.target.value)));
+  await tx.startNotifications();
+  dev.addEventListener('gattserverdisconnected', () => { link = null; ready(false, 'Bluetooth bağlantısı koptu.'); });
+  return dev.name || 'telsiz';
+}
+
+async function serialConnect() {
+  const port = await navigator.serial.requestPort();
+  await port.open({ baudRate: 115200 });
+  const w = port.writable.getWriter(), enc = new TextEncoder(), dec = new TextDecoder();
+  link = new Link(s => w.write(enc.encode(s)));
+  (async () => { const r = port.readable.getReader(); for (;;) { const { value, done } = await r.read(); if (done) break; link.feed(dec.decode(value)); } })();
+  return 'kablo';
+}
+
+function ready(on, text) {
+  $('durum').textContent = text;
+  $('durum').className = on ? 'ok' : '';
+  for (const id of ['gonder', 'otomatik', 'elleGonder']) $(id).disabled = !on;
+  if (!on) stopAuto();
+}
+
+// ---- konum
+const fmt = n => n.toFixed(5);
+function metre(a, b) {
+  const R = 6371000, r = x => x * Math.PI / 180, dl = r(b.lat - a.lat), dg = r(b.lon - a.lon);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dg / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+async function write(lat, lon) {
+  if (!link) throw new Error('telsize bağlı değilsin');
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) throw new Error('koordinat geçersiz');
+  await link.cmd(`set put ${ID_LAT} ${fmt(lat)}`);
+  const r = await link.cmd(`set put ${ID_LON} ${fmt(lon)}`);
+  last = { lat, lon, t: Date.now() };
+  const ok = `Telsize yazıldı: ${fmt(lat)}, ${fmt(lon)}`;
+  log(ok + '  (' + (r.find(l => l.startsWith('@set')) || '').replace(/^@set\s+/, '') + ')');
+  $('konum').textContent = ok;
+}
+
+function getPosition() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('bu tarayıcıda GPS yok'));
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }),
+      e => rej(new Error('konum alınamadı: ' + e.message)), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}
+
+async function gonder() {
+  try {
+    $('konum').textContent = 'GPS bekleniyor...';
+    const p = await getPosition();
+    $('konum').textContent = `GPS: ${fmt(p.lat)}, ${fmt(p.lon)} (±${Math.round(p.acc)} m)`;
+    await write(p.lat, p.lon);
+  } catch (e) { $('konum').textContent = ''; log('HATA: ' + e.message); }
+}
+
+function stopAuto() { if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; } $('otomatik').checked = false; }
+function startAuto() {
+  watchId = navigator.geolocation.watchPosition(async p => {
+    const c = { lat: p.coords.latitude, lon: p.coords.longitude };
+    if (last && (Date.now() - last.t < 60000 || metre(last, c) < 150)) return;
+    try { await write(c.lat, c.lon); } catch (e) { log('HATA: ' + e.message); }
+  }, e => log('GPS hatası: ' + e.message), { enableHighAccuracy: true, maximumAge: 10000 });
+}
+
+$('bagla').onclick = async () => {
+  try { ready(true, `Bağlı: ${await bleConnect()}`); } catch (e) { log('Bağlanamadı: ' + e.message); }
+};
+$('kablo').onclick = async () => {
+  try { ready(true, `Bağlı: ${await serialConnect()}`); } catch (e) { log('Bağlanamadı: ' + e.message); }
+};
+$('gonder').onclick = gonder;
+$('otomatik').onchange = e => e.target.checked ? startAuto() : stopAuto();
+$('elleGonder').onclick = async () => {
+  const m = $('elle').value.match(/-?\d+(?:[.,]\d+)?/g);
+  if (!m || m.length < 2) return log('HATA: iki sayı yaz: enlem, boylam');
+  try { await write(parseFloat(m[0].replace(',', '.')), parseFloat(m[1].replace(',', '.'))); } catch (e) { log('HATA: ' + e.message); }
+};
+
+if (!('bluetooth' in navigator)) { $('bagla').disabled = true; log('Bu tarayıcıda Web Bluetooth yok: Android\'de Chrome kullan.'); }
+if (!('serial' in navigator)) $('kablo').style.display = 'none';
+if (!window.isSecureContext) log('Uyarı: sayfa https ile açılmadı, Bluetooth ve GPS çalışmaz.');
+</script>
+</body>
+</html>
