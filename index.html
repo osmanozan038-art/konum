@@ -23,11 +23,13 @@
   label { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
   .note { color: #9aa7bd; font-size: 14px; margin: 6px 0; }
   .rx { border-top: 1px solid #26334d; padding: 6px 0; }
+  .note { color: #9aa7bd; font-size: 14px; margin: 6px 0; }
+  .rx { border-top: 1px solid #26334d; padding: 6px 0; }
 </style>
 </head>
 <body>
-<h1>Konumu telsize gönder</h1>
-<p class="sub">Telefonun GPS'inden APRS konumunu UV-5R Mini'ye yazar. Gönderme (TX) yapmaz.</p>
+<h1>APRS: konum ve mesaj</h1>
+<p class="sub">Telefonun GPS'inden konumu UV-5R Mini'ye yazar (yayın yapmaz). Aşağıdaki mesaj bölümü APRS ile yayın yapar ve gelen mesajları gösterir.</p>
 
 <div class="box">
   <div id="durum">Telsize bağlı değil.</div>
@@ -47,6 +49,17 @@
   <button id="elleGonder" class="alt" disabled>Yapıştırdığımı telsize yaz</button>
 </div>
 
+<div class="box">
+  <b>APRS mesajı (yayın yapar)</b>
+  <div class="note">Telsizde APRS uygulaması açık olmalı (MENU → APPS → APRS). Mesaj herkesin duyabileceği şekilde yayınlanır ve aprs.fi'de görünür.</div>
+  <input type="text" id="kime" placeholder="Kime (çağrı işareti, ör. TA1ABC-7)" autocapitalize="characters" autocomplete="off">
+  <input type="text" id="mesaj" maxlength="40" placeholder="Mesaj (en çok 40 karakter, Türkçe harfler sadeleşir)" autocomplete="off" style="margin-top:6px">
+  <button id="msgGonder" disabled>Mesajı yayınla (TX)</button>
+  <button id="posGonder" class="alt" disabled>Konumumu yayınla (TX)</button>
+</div>
+
+<div class="box"><b>Gelen mesajlar</b><div id="gelen" class="note">Henüz mesaj yok.</div></div>
+
 <div class="box"><div id="log"></div></div>
 
 <script>
@@ -65,7 +78,7 @@ class Link {
     let i;
     while ((i = this.buf.indexOf('\n')) >= 0) {
       const l = this.buf.slice(0, i).trim(); this.buf = this.buf.slice(i + 1);
-      if (!l.startsWith('@')) continue;
+      if (!l.startsWith('@')) { if (l) radioLine(l); continue; }
       this.lines.push(l);
       if ((l === '@ok' || l.startsWith('@err')) && this.wait) { this.wait(); this.wait = null; }
     }
@@ -109,7 +122,7 @@ async function serialConnect() {
 function ready(on, text) {
   $('durum').textContent = text;
   $('durum').className = on ? 'ok' : '';
-  for (const id of ['gonder', 'otomatik', 'elleGonder']) $(id).disabled = !on;
+  for (const id of ['gonder', 'otomatik', 'elleGonder', 'msgGonder', 'posGonder']) $(id).disabled = !on;
   if (!on) stopAuto();
 }
 
@@ -164,6 +177,44 @@ $('bagla').onclick = async () => {
 $('kablo').onclick = async () => {
   try { ready(true, `Bağlı: ${await serialConnect()}`); } catch (e) { log('Bağlanamadı: ' + e.message); }
 };
+// ---- APRS mesajı: telsizdeki APRS uygulaması "MSG KİME METİN", "SEND", "POS" satırlarını anlar; "INFO ...", "RX KİMDEN METİN" döner
+let cevap = null;                           // MSG'ye gelen OK / ERR satırını bekleyen
+function radioLine(l) {
+  const t = l.split(' ');
+  if (t[0] === 'RX') { addRx(t[1], t.slice(2).join(' ')); return; }
+  if ((t[0] === 'OK' || t[0] === 'ERR') && cevap) { const c = cevap; cevap = null; c(l); return; }
+  if (t[0] === 'HELLO') { log('Telsizdeki APRS uygulaması hazır: ' + (t[1] || '')); return; }
+  if (t[0] === 'INFO') { log('Telsiz: ' + t.slice(1).join(' ')); return; }
+  if (t[0] === 'PONG') log('Telsiz cevap verdi.');
+}
+function addRx(from, text) {
+  const g = $('gelen'); if (g.classList.contains('note')) { g.className = ''; g.textContent = ''; }
+  const d = document.createElement('div'); d.className = 'rx';
+  d.textContent = new Date().toLocaleTimeString('tr-TR') + '  ' + from + ': ' + text; g.prepend(d);
+}
+const sade = s => s.replace(/ç/g, 'c').replace(/Ç/g, 'C').replace(/ğ/g, 'g').replace(/Ğ/g, 'G').replace(/ı/g, 'i').replace(/İ/g, 'I')
+  .replace(/ö/g, 'o').replace(/Ö/g, 'O').replace(/ş/g, 's').replace(/Ş/g, 'S').replace(/ü/g, 'u').replace(/Ü/g, 'U').replace(/[^\x20-\x7e]/g, '?');
+async function satir(s) { await link.write(s + '\r\n'); }
+$('msgGonder').onclick = async () => {
+  const kime = sade($('kime').value.trim()).toUpperCase(), metin = sade($('mesaj').value.trim()).slice(0, 40);
+  if (!link) return log('HATA: telsize bağlı değilsin');
+  if (!kime || !metin) return log('HATA: kime ve mesaj yaz');
+  if (!confirm(`YAYIN yapılacak (TX, 144.800)\n\nKime: ${kime}\nMesaj: ${metin}\n\nHerkes duyabilir ve aprs.fi'de görünür. Gönderilsin mi?`)) return;
+  try {
+    const ok = new Promise((res, rej) => { cevap = res; setTimeout(() => { if (cevap === res) { cevap = null; rej(new Error('telsiz cevap vermedi: APRS uygulaması açık mı?')); } }, 4000); });
+    await satir(`MSG ${kime} ${metin}`);
+    const r = await ok;
+    if (r.startsWith('ERR')) throw new Error(r.slice(4));
+    log(`Mesaj hazır (${kime}), gönderiliyor...`);
+    await satir('SEND');
+  } catch (e) { log('HATA: ' + e.message); }
+};
+$('posGonder').onclick = async () => {
+  if (!link) return log('HATA: telsize bağlı değilsin');
+  if (!confirm('YAYIN yapılacak (TX, 144.800): telsizde kayıtlı konum APRS ile gönderilecek. Gönderilsin mi?')) return;
+  try { await satir('POS'); } catch (e) { log('HATA: ' + e.message); }
+};
+
 $('gonder').onclick = gonder;
 $('otomatik').onchange = e => e.target.checked ? startAuto() : stopAuto();
 $('elleGonder').onclick = async () => {
