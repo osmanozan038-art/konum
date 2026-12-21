@@ -771,7 +771,7 @@ class Picture {
 }
 
 const pic = new Picture();
-let picDirty = false, pixMode = false, hdTimer = null;
+let picDirty = false, pixMode = false, hdTimer = null, picSeq = -1, streamTimer = null, streamReset = false;
 
 function setPixMode(on) {
   pixMode = on;
@@ -779,16 +779,40 @@ function setPixMode(on) {
   $('lcdMode').textContent = pixMode ? 'CANLI' : 'HD';
 }
 
+async function startPicStream(full = true) {
+  if (!link) return false;
+  try {
+    if (full) picSeq = -1;
+    const r = await link.cmd(full ? 'pic s 1' : 'pic s', 4000);
+    const ok = r.some(x => x.startsWith('@stream'));
+    if (ok) {
+      streamReset = false;
+      setPixMode(true);
+      if (!streamTimer) {
+        streamTimer = setInterval(async () => {
+          if (!link || !pixMode || link.busy) return;
+          try { await startPicStream(streamReset); } catch {}
+        }, 1800);
+      }
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+function stopPicStream() {
+  if (streamTimer) { clearInterval(streamTimer); streamTimer = null; }
+  picSeq = -1;
+}
+
 $('lcdMode').onclick = async () => {
-  setPixMode(!pixMode);
-  if (link && pixMode) {
+  if (!link) { setPixMode(!pixMode); return; }
+  if (!pixMode) {
     if (hdTimer) { clearInterval(hdTimer); hdTimer = null; }
-    try {
-      const full = await link.cmd('pic', 8000);
-      if (pic.feed(full.map(l => l.slice(1)))) pic.draw($('lcd'));
-      await link.cmd('pic s', 3000);
-    } catch {}
-  } else if (link && !pixMode) {
+    await startPicStream(true);
+  } else {
+    stopPicStream();
+    setPixMode(false);
     await refreshHd();
     if (hdTimer) clearInterval(hdTimer);
     hdTimer = setInterval(() => { if (link && !link.busy && !pixMode) refreshHd(); }, 2500);
@@ -850,7 +874,11 @@ class Link {
       const l = this.buf.slice(0, i).trim(); this.buf = this.buf.slice(i + 1);
       if (!l) continue;
       if (l[0] === '~') {
-        if (pic.feed([l.slice(1)])) {
+        const body = l.slice(1);
+        const seqN = parseInt(body[0], 16);
+        if (picSeq >= 0 && seqN !== ((picSeq + 1) & 15)) streamReset = true;
+        picSeq = seqN;
+        if (pic.feed([body.slice(1)])) {
           if (!picDirty) { picDirty = true; requestAnimationFrame(() => { picDirty = false; pic.draw($('lcd')); }); }
         }
         continue;
@@ -923,15 +951,11 @@ async function onConnect(label) {
   updateDirtyBtn();
   status('Bağlandı: ' + label + ' — birebir canlı ekran açılıyor...');
   if (hdTimer) { clearInterval(hdTimer); hdTimer = null; }
-  try {
-    const full = await link.cmd('pic', 8000);
-    if (pic.feed(full.map(l => l.slice(1)))) {
-      pic.draw($('lcd'));
-      setPixMode(true);
-    }
-    await link.cmd('pic s', 3000);
+  stopPicStream();
+  const ok = await startPicStream(true);
+  if (ok) {
     status('Canlı telsiz ekranı aktif. Tüm tuşlar ve ayarlar hazır.');
-  } catch (e) {
+  } else {
     setPixMode(false);
     await refreshHd();
     hdTimer = setInterval(() => { if (link && !link.busy && !pixMode) refreshHd(); }, 2500);
@@ -942,6 +966,7 @@ async function onConnect(label) {
 function onDisconnect(msg) {
   link = null;
   if (hdTimer) { clearInterval(hdTimer); hdTimer = null; }
+  stopPicStream();
   setPixMode(false);
   $('btBtn').textContent = 'BT Bağlan';
   $('btBtn').classList.remove('on');
