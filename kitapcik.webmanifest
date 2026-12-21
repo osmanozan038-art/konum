@@ -4,7 +4,7 @@
   "short_name": "TA7OZY Kitap",
   "description": "TA7OZY Telsiz eksiksiz kullanım kitapçığı (Yazar & Programcı: Osman OZAN)",
   "start_url": "/konum/kitapcik.html",
-  "scope": "/konum/",
+  "scope": "/konum/kitapcik.html",
   "display": "standalone",
   "background_color": "#0b101b",
   "theme_color": "#0b101b",
