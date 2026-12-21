@@ -533,6 +533,7 @@
 <div class="topbar">
   <button id="btBtn" class="tb-btn bt">BT Bağlan</button>
   <button id="usbBtn" class="tb-btn" style="display:none">Kablo</button>
+  <button id="kurBtn" class="tb-btn" style="display:none;background:#00a83e;border-color:#00dc50;color:#fff">Kur</button>
   <button id="lcdMode" class="tb-btn" style="color:var(--warn)" title="HD / Piksel geçişi">HD</button>
   <button id="openAyar" class="tb-btn">Ayarlar</button>
   <button id="openAprs" class="tb-btn">APRS</button>
@@ -1248,6 +1249,22 @@ $('posBtn').onclick = async () => {
 };
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Gercek WebAPK kurulum dugmesi (Chrome rozetsiz tek basina uygulama ikonu icin)
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $('kurBtn').style.display = 'inline-block';
+});
+$('kurBtn').onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const res = await deferredPrompt.userChoice;
+  if (res.outcome === 'accepted') $('kurBtn').style.display = 'none';
+  deferredPrompt = null;
+};
+window.addEventListener('appinstalled', () => { $('kurBtn').style.display = 'none'; });
 </script>
 </body>
 </html>
