@@ -524,6 +524,12 @@
   .item.dirty .save-one { display: inline-block; }
   .hidden { display: none !important; }
   .warn-box { background: rgba(255,40,40,.14); border-left: 4px solid var(--tx); padding: 9px 10px; border-radius: 6px; font-size: 13px; margin: 6px 0; }
+  .sc-tbl { width: 100%; border-collapse: collapse; font-size: 12.2px; margin-top: 6px; }
+  .sc-tbl th, .sc-tbl td { border-bottom: 1px solid #1e2330; padding: 6px 5px; text-align: left; vertical-align: top; }
+  .sc-tbl th { color: var(--info); font-weight: 800; background: #181d29; font-size: 11.5px; }
+  .sc-tbl td:first-child { font-family: ui-monospace, Consolas, monospace; font-weight: 800; color: #fff; white-space: nowrap; }
+  .sc-tbl td:nth-child(2) { color: var(--warn); font-weight: 700; white-space: nowrap; }
+  .sc-tbl td:nth-child(3) { color: #d5dce8; }
 </style>
 </head>
 <body>
@@ -688,11 +694,38 @@
     <div class="sheet-body">
       <div class="warn-box"><b>1. UPDATE çıkarsa MENU'ya BASMA, EXIT de!</b> Resmî güncelleme özel yazılımımızın üstüne yazar.</div>
       <div class="box">
-        <h3>Mevcut Tuş Kısayolların</h3>
-        <div class="item"><div class="item-head"><span class="item-name">[ = ] Tek basış</span><span class="item-val">ENH SPECTRUM</span></div><div class="item-desc">Gelişmiş spektrum ekranını açar.</div></div>
-        <div class="item"><div class="item-head"><span class="item-name">[ = ] Çift basış</span><span class="item-val">REVERSE</span></div><div class="item-desc">Röle alış/gönderme frekansını geçici yer değiştirir.</div></div>
-        <div class="item"><div class="item-head"><span class="item-name">[ = ] Basılı tut</span><span class="item-val">MONITOR</span></div><div class="item-desc">Susturucuyu geçici açar, zayıf sinyalleri dinletir.</div></div>
-        <div class="item"><div class="item-head"><span class="item-name">Sol yan tuş</span><span class="item-val">FENER</span></div><div class="item-desc">El fenerini açar / kapatır.</div></div>
+        <h3>Kısayol Tuşları Tablosu</h3>
+        <div class="note">Özel atamalar <b>MENU → BUTTON MAP</b> altından değiştirilebilir. <b>#</b> tuşu <b>F</b> (fonksiyon) tuşudur.</div>
+        <table class="sc-tbl">
+          <thead><tr><th>Tuş</th><th>Basış</th><th>Görev</th></tr></thead>
+          <tbody>
+            <tr><td>=</td><td>Kısa bas</td><td><b>ENH SPECTRUM</b> (canlı spektrum)</td></tr>
+            <tr><td>=</td><td>Çift bas</td><td><b>REVERSE</b> (röle alış/TX tersle)</td></tr>
+            <tr><td>=</td><td>Basılı tut</td><td><b>MONITOR</b> (susturucuyu geçici aç)</td></tr>
+            <tr><td>Sol Yan</td><td>Kısa bas</td><td><b>FENER</b> (aç / flaşör / kapa)</td></tr>
+            <tr><td>Sol Yan</td><td>Uzun bas</td><td><b>YARDIM</b> (telsiz içi kısayol özeti)</td></tr>
+            <tr><td>*</td><td>Uzun bas</td><td><b>TUŞ KİLİDİ</b> (aç / kapa)</td></tr>
+            <tr><td>#</td><td>Uzun bas</td><td><b>TARAMA</b> (SCAN başlat / durdur)</td></tr>
+            <tr><td>#</td><td>Kısa bas</td><td><b>F modu</b> (sonraki tuşun 2. görevi)</td></tr>
+            <tr><td>V/M</td><td>Kısa bas</td><td><b>VFO / Kanal</b> geçişi</td></tr>
+            <tr><td>A/B</td><td>Kısa bas</td><td><b>A / B satır</b> geçişi</td></tr>
+            <tr><td>1</td><td>Uzun / #+1</td><td>Frekans adımı (<b>STEP</b>) değiştir</td></tr>
+            <tr><td>2</td><td>Uzun / #+2</td><td><b>A / B</b> satır değiştir</td></tr>
+            <tr><td>3</td><td>Uzun / #+3</td><td><b>VFO / Kanal</b> geçişi</td></tr>
+            <tr><td>4</td><td>Uzun / #+4</td><td><b>FREQ COPY</b> (frekans kopyala)</td></tr>
+            <tr><td>5</td><td>Uzun / #+5</td><td>Spektrum ekranı</td></tr>
+            <tr><td>6</td><td>Uzun / #+6</td><td><b>TX POWER</b> (güç değiştir)</td></tr>
+            <tr><td># + 7</td><td>Sıralı</td><td><b>VOX</b> aç / kapa</td></tr>
+            <tr><td>8</td><td>Uzun / #+8</td><td><b>WATCH MODE</b> (tek / çift izleme)</td></tr>
+            <tr><td>9</td><td>Uzun / #+9</td><td><b>MONITOR</b> aç / kapa</td></tr>
+            <tr><td>0</td><td>Uzun / #+0</td><td><b>FM RADIO</b> aç</td></tr>
+            <tr><td># + *</td><td>Sıralı</td><td><b>Ton tarama</b> (VFO'da CTCSS/DCS)</td></tr>
+            <tr><td># + A/B</td><td>Sıralı</td><td><b>REVERSE</b> (tersleme aç / kapa)</td></tr>
+            <tr><td># + V/M</td><td>Sıralı</td><td><b>CH TO VFO</b> (kanalı VFO'ya al)</td></tr>
+            <tr><td># + ▲/▼</td><td>Sıralı</td><td><b>SQUELCH</b> (+1 / -1)</td></tr>
+            <tr><td>A/B, V/M, MENU</td><td>Uzun bas</td><td>Boş (<b>BUTTON MAP</b>'ten atanabilir)</td></tr>
+          </tbody>
+        </table>
       </div>
       <div class="box">
         <h3>Kurulu 15 Uygulama (MENU → APPS)</h3>
@@ -1074,8 +1107,9 @@ const SECTIONS = [
     { id:6,  name:'VOLUME', type:'list', opts:['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'], def:10, desc:'Hoparlör sesi.' },
     { id:57, name:'MIC GAIN', type:'list', opts:['-15','-14','-13','-12','-11','-10','-9','-8','-7','-6','-5','-4','-3','-2','-1','0','+1','+2','+3','+4','+5','+6','+7','+8','+9','+10','+11','+12','+13','+14','+15'], def:23, desc:'Mikrofon kazancı (+8 ayarlı).' },
     { id:27, name:'BEEP', type:'list', opts:['OFF','ON'], def:0, desc:'Tuş bip sesi.' },
-    { id:26, name:'BACKLIGHT', type:'list', opts:['ALWAYS','5S','10S','15S','20S'], def:4, desc:'Ekran ışığı süresi.' },
-    { id:61, name:'BRIGHTNESS', type:'list', opts:['100%','50%','25%','10%'], def:0, desc:'Ekran parlaklığı.' },
+    { id:26, name:'BACKLIGHT', type:'list', opts:['5S','10S','15S','20S','30S','60S','ALWAYS'], def:1, desc:'Ekran ışığının maksimumdan minimuma dönme süresi.' },
+    { id:61, name:'BRIGHT MAX', type:'list', opts:['50%','60%','70%','80%','90%','100%'], def:5, desc:'Tuş/menü/çağrı/TX anındaki maksimum parlaklık.' },
+    { id:62, name:'BRIGHT MIN', type:'list', opts:['0%','5%','10%','15%','20%','30%'], def:0, desc:'Süre dolunca düşülen bekleme parlaklığı (0% = kapalı).' },
     { id:41, name:'SHOW A AS', type:'list', opts:['NAME','FREQ','NUMBER'], def:1, desc:'A satırı görünümü.' },
     { id:42, name:'SHOW B AS', type:'list', opts:['NAME','FREQ','NUMBER'], def:1, desc:'B satırı görünümü.' },
     { id:43, name:'BATTERY', type:'list', opts:['ICON','PERCENT','VOLTS'], def:0, desc:'Pil göstergesi.' },
