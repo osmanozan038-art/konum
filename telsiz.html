@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>TA7OZY UV-5R Mini</title>
+<link rel="manifest" href="telsiz.webmanifest">
+<meta name="theme-color" content="#090b0f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --bg: #090b0f;
+    --body1: #23262c;
+    --body2: #14161a;
+    --body3: #0c0e11;
+    --accent: #2882FF;
+    --info: #78C8FF;
+    --rx: #00DC50;
+    --tx: #FF2828;
+    --warn: #FFC800;
+    --dim: #9499A3;
+    --faint: #2D3038;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, #1a2030 0%, #090b0f 65%);
+    color: #fff;
+    font-family: Calibri, "Segoe UI", Roboto, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Ust ince arac cubugu */
+  .topbar {
+    width: 100%;
+    max-width: 420px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: calc(6px + env(safe-area-inset-top)) 10px 4px;
+    z-index: 10;
+  }
+  .tb-btn {
+    flex: 1;
+    padding: 7px 5px;
+    border-radius: 8px;
+    border: 1px solid #2b3242;
+    background: #141923;
+    color: #dce6f5;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .tb-btn.bt { background: #1c3a6e; border-color: #2882ff; color: #fff; flex: 1.3; }
+  .tb-btn.bt.on { background: rgba(0,220,80,.2); border-color: #00dc50; color: #5dff96; }
+  .tb-btn:active { transform: scale(.96); }
+
+  /* Gercekci UV-5R Mini telsiz govdesi — S22 100dvh'a kaydirmasiz orantili */
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 410px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  /* Ust anten & ses dugmesi silueti */
+  .radio-top {
+    width: 84%;
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 18px;
+    height: 12px;
+  }
+  .ant-base {
+    width: 40px;
+    height: 12px;
+    background: linear-gradient(90deg, #111317, #2b2f37 45%, #121418);
+    border-radius: 5px 5px 0 0;
+    border-top: 1px solid #3c424d;
+  }
+  .knob {
+    width: 46px;
+    height: 11px;
+    background: repeating-linear-gradient(90deg, #191c22 0 3px, #2f343e 3px 6px);
+    border-radius: 5px 5px 0 0;
+    border-top: 1px solid #484f5c;
+  }
+
+  .radio-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 372px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Sol yan fener / kisa yol tusu */
+  .side-btn {
+    position: absolute;
+    left: -6px;
+    top: 110px;
+    width: 8px;
+    height: 44px;
+    border-radius: 4px 0 0 4px;
+    background: linear-gradient(180deg, #323741, #191c22);
+    border: 1px solid #454c59;
+    border-right: 0;
+    cursor: pointer;
+    padding: 0;
+  }
+  .side-btn:active { left: -4px; background: var(--warn); }
+
+  .radio-body {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    background: linear-gradient(160deg, #2d313a 0%, #1c1f26 35%, #12151a 100%);
+    border-radius: 28px 28px 34px 34px;
+    padding: 13px 15px 18px;
+    box-shadow:
+      0 22px 44px rgba(0,0,0,.82),
+      inset 0 2px 2px rgba(255,255,255,.16),
+      inset 0 -4px 8px rgba(0,0,0,.75);
+    border: 1.5px solid #3a404d;
+  }
+
+  /* Kare LCD-TFT cercevesi — gercek telsizdeki gibi temiz, kalin, buyuk */
+  .lcd-bezel {
+    background: linear-gradient(180deg, #050608 0%, #101319 100%);
+    border-radius: 14px;
+    padding: 9px;
+    border: 2px solid #303642;
+    box-shadow: inset 0 5px 14px rgba(0,0,0,.98), 0 1px 0 rgba(255,255,255,.1);
+  }
+  .lcd-inner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #000;
+    border-radius: 6px;
+    overflow: hidden;
+    font-family: Calibri, "Segoe UI", Roboto, sans-serif;
+  }
+  /* Kristal keskinlikte birebir 128x128 oranli HD TFT ekran */
+  .hd-lcd {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    color: #fff;
+  }
+  .hd-bar {
+    flex: 0 0 12.5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1a2234;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #8fd0ff;
+    border-bottom: 1px solid #2b354b;
+  }
+  .hd-bat { color: var(--rx); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  #hdMain {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    padding: 4px 10px 6px;
+  }
+  .hd-vfo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hd-vfo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .hd-vfo-l { display: flex; align-items: center; gap: 8px; }
+  .hd-ab {
+    background: var(--tx);
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    padding: 1px 8px;
+    border-radius: 3px;
+    line-height: 1.25;
+  }
+  .hd-ab.b { background: #20283a; color: #78c8ff; border: 1px solid #3c4d6e; }
+  .hd-ch { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: .5px; }
+  .hd-ch.b { color: #89c4ff; }
+  .hd-freq {
+    font-size: clamp(34px, 10.2vw, 44px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.0;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .hd-freq.b {
+    font-size: clamp(30px, 8.8vw, 38px);
+    color: #82bfff;
+  }
+  .hd-freq small { font-size: 62%; font-weight: 800; opacity: .92; margin-left: 2px; }
+  .hd-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #89c4ff;
+  }
+  .hd-meta-l { display: flex; align-items: center; gap: 6px; }
+  .hd-pwr {
+    background: var(--tx);
+    color: #fff;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-size: 11.5px;
+  }
+  .hd-sep { height: 2px; background: #2a3142; margin: 2px 0; }
+  .hd-smeter {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 2px;
+  }
+  .hd-smeter span {
+    flex: 1;
+    height: 5px;
+    border-radius: 1px;
+    background: #242b3a;
+  }
+  .hd-smeter span.on { background: var(--rx); }
+  .hd-smeter em {
+    font-style: normal;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #cfd8e8;
+    margin-left: 4px;
+  }
+  .hd-raw {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.38;
+    white-space: pre;
+    color: #f4f7ff;
+    overflow: hidden;
+    display: none;
+  }
+  #lcd {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .lcd-inner.pix #lcd { display: block; }
+  .lcd-inner.pix .hd-lcd { display: none; }
+
+  /* 3'lu ust tus sirasi: V/M  [=]  A/B */
+  .top-keys {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1fr;
+    gap: 10px;
+  }
+  .rkey {
+    position: relative;
+    border: 1.5px solid #3c4352;
+    border-bottom: 3px solid #08090c;
+    background: linear-gradient(180deg, #2d333e 0%, #1b1f27 55%, #12151b 100%);
+    color: #f4f7fc;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    box-shadow: 0 3px 6px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.18);
+    transition: transform .05s ease, box-shadow .05s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .rkey:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 2px rgba(0,0,0,.85), inset 0 2px 4px rgba(0,0,0,.65);
+    background: linear-gradient(180deg, #1b1f27 0%, #282f3c 100%);
+  }
+  .top-keys .rkey {
+    height: 44px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    border-radius: 11px;
+  }
+
+  /* Gercek fotograftaki 3D kabartmali TA7OZY marka plakasi */
+  .brand-plate {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #323742 0%, #232730 50%, #191c24 100%);
+    border: 1.5px solid #434a58;
+    border-bottom: 3px solid #0b0d11;
+    box-shadow: 0 3px 6px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.22);
+    user-select: none;
+    overflow: hidden;
+  }
+  .brand-plate span {
+    font-family: "Arial Black", "Segoe UI", Roboto, sans-serif;
+    font-size: 29px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 5px;
+    color: #f3f6fb;
+    transform: scaleX(1.16);
+    text-shadow: 0 2px 3px rgba(0,0,0,.85);
+    padding-left: 5px;
+  }
+
+  /* 4x4 ana tus takimi (fotograftaki birebir duzen) */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .keypad .rkey {
+    height: 44px;
+    border-radius: 11px;
+    flex-direction: row;
+    gap: 5px;
+  }
+  .k-up   { border-radius: 11px 4px 4px 11px !important; margin-right: -3px; }
+  .k-down { border-radius: 4px 11px 11px 4px !important; margin-left: -3px; }
+  .k-fn {
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: .3px;
+  }
+  .k-num {
+    font-size: 19px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .k-sub {
+    font-size: 10px;
+    font-weight: 800;
+    color: #48a8ff;
+    letter-spacing: .2px;
+    margin-top: 2px;
+  }
+  .k-sym {
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  /* Durum satiri */
+  .mini-log {
+    margin-top: 10px;
+    width: 100%;
+    max-width: 356px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--dim);
+    text-align: center;
+    min-height: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Alttan acilan cekmeceler (Ayarlar / APRS / Kilavuz) */
+  .sheet-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.68);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-back.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86dvh;
+    background: #0d1017;
+    border-top: 2px solid var(--accent);
+    border-radius: 18px 18px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sheet-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #161a24;
+    border-bottom: 1px solid var(--faint);
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .sheet-close {
+    background: #252b3b;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sheet-body {
+    padding: 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Cekmece ici elemanlar */
+  .box {
+    background: #121620;
+    border: 1px solid var(--faint);
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 10px;
+  }
+  .box h3 { margin: 0 0 6px; font-size: 14px; color: var(--info); }
+  .note { color: var(--dim); font-size: 12.5px; margin: 4px 0 8px; }
+  .btn {
+    width: 100%;
+    padding: 11px;
+    margin: 4px 0;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.alt { background: #222938; color: var(--info); border: 1px solid var(--faint); }
+  .btn.tx  { background: var(--tx); }
+  .btn.warn { background: var(--warn); color: #000; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  input[type=text], input[type=search], select {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--faint);
+    background: #07090e;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .chip {
+    background: #1c2436;
+    color: var(--info);
+    border: 1px solid var(--faint);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  details.sec {
+    background: #121620;
+    border: 1px solid var(--faint);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  details.sec > summary {
+    list-style: none;
+    cursor: pointer;
+    background: #181d29;
+    padding: 10px 12px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    border-left: 4px solid var(--accent);
+  }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  .sec-body { padding: 8px 10px; }
+  .item { padding: 8px 0; border-bottom: 1px solid #1e2330; }
+  .item:last-child { border-bottom: 0; }
+  .item.dirty { background: rgba(255,200,0,.08); border-left: 3px solid var(--warn); padding: 8px; margin: 3px -8px; border-radius: 6px; }
+  .item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .item-name { color: var(--info); font-weight: 700; font-size: 13.5px; }
+  .item-val { font-family: monospace; font-size: 12px; color: var(--rx); background: rgba(0,220,80,.12); padding: 1px 6px; border-radius: 4px; }
+  .item-desc { color: #d5dce8; font-size: 12.8px; margin: 3px 0 6px; }
+  .ctrl-row { display: flex; gap: 6px; }
+  .save-one { flex: 0 0 auto; padding: 8px 11px; border: 0; border-radius: 7px; background: var(--warn); color: #000; font-weight: 800; font-size: 12px; display: none; cursor: pointer; }
+  .item.dirty .save-one { display: inline-block; }
+  .hidden { display: none !important; }
+  .warn-box { background: rgba(255,40,40,.14); border-left: 4px solid var(--tx); padding: 9px 10px; border-radius: 6px; font-size: 13px; margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button id="btBtn" class="tb-btn bt">BT Bağlan</button>
+  <button id="usbBtn" class="tb-btn" style="display:none">Kablo</button>
+  <button id="lcdMode" class="tb-btn" style="color:var(--warn)" title="HD / Piksel geçişi">HD</button>
+  <button id="openAyar" class="tb-btn">Ayarlar</button>
+  <button id="openAprs" class="tb-btn">APRS</button>
+  <button id="openKilavuz" class="tb-btn">Kılavuz</button>
+</div>
+
+<div class="stage">
+  <div class="radio-top">
+    <div class="ant-base"></div>
+    <div class="knob"></div>
+  </div>
+
+  <div class="radio-wrap">
+    <button class="side-btn" data-k="LAMP" title="Fener (LAMP)"></button>
+    <div class="radio-body">
+      <div class="lcd-bezel">
+        <div id="lcdInner" class="lcd-inner">
+          <div id="hdLcd" class="hd-lcd">
+            <div class="hd-bar">
+              <span id="hdTopL">DW • BT</span>
+              <span id="hdTopR" class="hd-bat">85%</span>
+            </div>
+            <div id="hdMain">
+              <div class="hd-vfo">
+                <div class="hd-vfo-top"><span class="hd-vfo-l"><span class="hd-ab">A</span><span id="hdChA" class="hd-ch">ALI DAGI</span></span><span style="font-size:11.5px;color:var(--dim)">MR 01</span></div>
+                <div id="hdFrA" class="hd-freq">439.400<small>00</small></div>
+                <div id="hdMtA" class="hd-meta"><span class="hd-meta-l"><span class="hd-pwr">5W</span><span>FM W - 88.5</span></span><span>SQ3</span></div>
+                <div class="hd-smeter" id="hdSm"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><em>SQL</em></div>
+              </div>
+              <div class="hd-sep"></div>
+              <div class="hd-vfo">
+                <div class="hd-vfo-top"><span class="hd-vfo-l"><span class="hd-ab b">B</span><span id="hdChB" class="hd-ch b">ERCIYES</span></span><span style="font-size:11.5px;color:var(--dim)">MR 02</span></div>
+                <div id="hdFrB" class="hd-freq b">145.600<small>00</small></div>
+                <div id="hdMtB" class="hd-meta" style="color:var(--dim)"><span>FM W 5W - 88.5</span><span>SQ3</span></div>
+              </div>
+            </div>
+            <div id="hdRaw" class="hd-raw"></div>
+          </div>
+          <canvas id="lcd" width="128" height="128"></canvas>
+        </div>
+      </div>
+
+      <!-- 3'lu ust tus sirasi: V/M  [=]  A/B -->
+      <div class="top-keys">
+        <button class="rkey" data-k="VM">V/M</button>
+        <button class="rkey" data-k="EQ" title="= Kısayol">
+          <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="#48a8ff" stroke-width="2.4" stroke-linecap="round">
+            <path d="M9 3H5a2 2 0 0 0-2 2v3M17 3h4a2 2 0 0 1 2 2v3M3 14v3a2 2 0 0 0 2 2h4M23 14v3a2 2 0 0 1-2 2h-4"/>
+            <line x1="7" y1="11" x2="19" y2="11"/>
+          </svg>
+        </button>
+        <button class="rkey" data-k="AB">A/B</button>
+      </div>
+
+      <!-- Gercek kabartmali TA7OZY marka plakasi -->
+      <div class="brand-plate"><span>TA7OZY</span></div>
+
+      <!-- 4x4 ana tus takimi -->
+      <div class="keypad">
+        <button class="rkey k-fn" data-k="MENU">MENU</button>
+        <button class="rkey k-up" data-k="UP">
+          <svg width="24" height="14" viewBox="0 0 24 14" fill="#fff"><path d="M12 1L23 13H17L12 7.5L7 13H1L12 1Z"/></svg>
+        </button>
+        <button class="rkey k-down" data-k="DOWN">
+          <svg width="24" height="14" viewBox="0 0 24 14" fill="#fff"><path d="M12 13L1 1H7L12 6.5L17 1H23L12 13Z"/></svg>
+        </button>
+        <button class="rkey k-fn" data-k="EXIT">EXIT</button>
+
+        <button class="rkey" data-k="1"><span class="k-num">1</span><span class="k-sub">!&lt;</span></button>
+        <button class="rkey" data-k="2"><span class="k-num">2</span><span class="k-sub">ABC</span></button>
+        <button class="rkey" data-k="3"><span class="k-num">3</span><span class="k-sub">DEF</span></button>
+        <button class="rkey" data-k="*"><span class="k-sym">*</span><svg width="13" height="14" viewBox="0 0 14 16" fill="#48a8ff"><path d="M11 7V5a4 4 0 0 0-8 0v2H2v8h10V7h-1zm-6-2a2 2 0 1 1 4 0v2H5V5z"/></svg></button>
+
+        <button class="rkey" data-k="4"><span class="k-num">4</span><span class="k-sub">GHI</span></button>
+        <button class="rkey" data-k="5"><span class="k-num">5</span><span class="k-sub">JKL</span></button>
+        <button class="rkey" data-k="6"><span class="k-num">6</span><span class="k-sub">MNO</span></button>
+        <button class="rkey" data-k="0"><span class="k-num">0</span><span class="k-sub">␣</span></button>
+
+        <button class="rkey" data-k="7"><span class="k-num">7</span><span class="k-sub">PQRS</span></button>
+        <button class="rkey" data-k="8"><span class="k-num">8</span><span class="k-sub">TUV</span></button>
+        <button class="rkey" data-k="9"><span class="k-num">9</span><span class="k-sub">WXYZ</span></button>
+        <button class="rkey" data-k="#"><span class="k-sym">#</span><span class="k-sub">↑</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="miniLog" class="mini-log">Bluetooth ile bağlanıp tüm tuşları ve ayarları kullanabilirsin.</div>
+</div>
+
+<!-- ========== CEKMECE 1: AYARLAR & KILAVUZ ========== -->
+<div id="sh-ayar" class="sheet-back">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <span>Telsiz Ayarları &amp; Kılavuz</span>
+      <button class="sheet-close" data-close>Kapat</button>
+    </div>
+    <div class="sheet-body">
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <button id="okuBtn" class="btn alt" style="margin:0" disabled>Telsizden Oku</button>
+        <button id="kaydetTum" class="btn warn" style="margin:0" disabled>Telsize Kaydet (0)</button>
+      </div>
+      <input id="q" type="search" placeholder="Ayar ara (squelch, güç, ton, vox, aprs)..." style="margin-bottom:8px">
+      <div id="ayarListesi"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CEKMECE 2: APRS KONUM & MESAJ ========== -->
+<div id="sh-aprs" class="sheet-back">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <span>APRS Konum &amp; Mesaj</span>
+      <button class="sheet-close" data-close>Kapat</button>
+    </div>
+    <div class="sheet-body">
+      <div class="box">
+        <h3>GPS Konumunu Telsize Yaz (Yayın yapmaz)</h3>
+        <div class="note">Telsiz ana ekrandayken (APRS kapalı) konumunu yazar.</div>
+        <button id="gpsBtn" class="btn" disabled>GPS Konumumu Al ve Yaz</button>
+        <div id="konumOut" class="note">Konum henüz alınmadı.</div>
+        <input id="elle" type="text" inputmode="decimal" placeholder="Elle koordinat: 38.70167, 35.55667">
+        <button id="elleBtn" class="btn alt" disabled>Koordinatı Telsize Yaz</button>
+      </div>
+      <div class="box">
+        <h3>APRS Mesaj Gönder (TX 144.800)</h3>
+        <div class="note">Telsizde APRS açık olmalı. Herkes duyabilir ve aprs.fi'de görünür.</div>
+        <input id="kime" type="text" placeholder="Kime (ör. TA7BU veya TA7BU-7)" autocapitalize="characters">
+        <div class="chips" id="kimeChips"></div>
+        <input id="mesaj" type="text" maxlength="40" placeholder="Mesaj notu (en çok 40 karakter)">
+        <div class="chips" id="notChips">
+          <span class="chip" data-t="Selam 73 TA7OZY">Selam 73</span>
+          <span class="chip" data-t="Test mesaji TA7OZY">Test mesajı</span>
+          <span class="chip" data-t="QTH tamam 73">QTH tamam</span>
+          <span class="chip" data-t="Yoldayim 73">Yoldayım</span>
+        </div>
+        <button id="msgBtn" class="btn tx" disabled>Mesajı Yayınla (TX)</button>
+        <button id="posBtn" class="btn alt" disabled>Kayıtlı Konumumu Yayınla (TX)</button>
+      </div>
+      <div class="box">
+        <h3>Gelen Mesajlar</h3>
+        <div id="gelen" class="note">Henüz mesaj yok.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CEKMECE 3: KILAVUZ & UYGULAMALAR ========== -->
+<div id="sh-kilavuz" class="sheet-back">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <span>TA7OZY Kullanım Kılavuzu</span>
+      <button class="sheet-close" data-close>Kapat</button>
+    </div>
+    <div class="sheet-body">
+      <div class="warn-box"><b>1. UPDATE çıkarsa MENU'ya BASMA, EXIT de!</b> Resmî güncelleme özel yazılımımızın üstüne yazar.</div>
+      <div class="box">
+        <h3>Mevcut Tuş Kısayolların</h3>
+        <div class="item"><div class="item-head"><span class="item-name">[ = ] Tek basış</span><span class="item-val">ENH SPECTRUM</span></div><div class="item-desc">Gelişmiş spektrum ekranını açar.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">[ = ] Çift basış</span><span class="item-val">REVERSE</span></div><div class="item-desc">Röle alış/gönderme frekansını geçici yer değiştirir.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">[ = ] Basılı tut</span><span class="item-val">MONITOR</span></div><div class="item-desc">Susturucuyu geçici açar, zayıf sinyalleri dinletir.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">Sol yan tuş</span><span class="item-val">FENER</span></div><div class="item-desc">El fenerini açar / kapatır.</div></div>
+      </div>
+      <div class="box">
+        <h3>Kurulu 15 Uygulama (MENU → APPS)</h3>
+        <div class="item"><div class="item-head"><span class="item-name">APRS ★</span><span class="item-val">aprs_ozan4</span></div><div class="item-desc">144.800'de konum (OZAN-UV5R-Mini) ve mesaj gönderir.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">ANTEN TEST ★</span><span class="item-val">v1.1</span></div><div class="item-desc">Antenlerin alış sinyal gücünü (dBm) karşılaştırır.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">ENH SPECTRUM ★ / WATERFALL ★</span><span class="item-val">v0.7 / v1.6</span></div><div class="item-desc">Canlı spektrum ve akan şelale grafiği.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">CHANNELS / SIGNAL METER / FREQ COPY</span><span class="item-val">Hazır</span></div><div class="item-desc">358 kanal listesi, tilki avı S-metresi, frekans kopyalama.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">HAM REF / THEME / LEVEL</span><span class="item-val">Hazır</span></div><div class="item-desc">Fonetik alfabe &amp; Q kodları, renk teması, ses seviyesi.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">Sistem Uygulamaları (5 adet)</span><span class="item-val">Yerleşik</span></div><div class="item-desc">FM RADIO, WEATHER, HEARD, SYSTEM INFO, TASK MANAGER.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const $ = id => document.getElementById(id);
+const status = s => { $('miniLog').textContent = s; };
+
+// ---- Cekmece ac / kapat
+function openSheet(id) { $(id).classList.add('open'); }
+function closeSheets() { document.querySelectorAll('.sheet-back').forEach(x => x.classList.remove('open')); }
+$('openAyar').onclick = () => openSheet('sh-ayar');
+$('openAprs').onclick = () => openSheet('sh-aprs');
+$('openKilavuz').onclick = () => openSheet('sh-kilavuz');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
+document.querySelectorAll('.sheet-back').forEach(b => b.onclick = e => { if (e.target === b) closeSheets(); });
+
+// ---- 128x128 canli piksel LCD cozucusu (remote.js ile birebir)
+class Picture {
+  constructor() { this.pal = [0]; this.tiles = Array.from({ length: 256 }, () => ({ p:[0,0,0,0], b:new Uint8Array(16) })); }
+  feed(lines) {
+    let seen = false;
+    for (const l of lines) {
+      if (l[0] === 'p') this.pal = (l.slice(1).match(/.{4}/g) || []).map(h => parseInt(h, 16));
+      else if (l[0] === 't') for (const w of l.split(' ').slice(1)) {
+        const t = this.tiles[parseInt(w.slice(0, 2), 16)];
+        if (!t) continue;
+        seen = true;
+        if (w.length === 15) {
+          t.p = [parseInt(w[3], 16), parseInt(w[2], 16), 0, 0];
+          const one = atob(w.slice(4));
+          for (let r = 0; r < 8; r++) {
+            let v = one.charCodeAt(r), o = 0;
+            for (let x = 0; x < 8; x++) o |= (v >> x & 1) << 2 * x;
+            t.b[2 * r] = o & 255; t.b[2 * r + 1] = o >> 8;
+          }
+        } else if (w.length === 3) { t.p = Array(4).fill(parseInt(w[2], 16)); t.b = new Uint8Array(16); }
+        else if (w.length === 28) {
+          const v = parseInt(w.slice(2, 6), 16);
+          t.p = [v & 15, v >> 4 & 15, v >> 8 & 15, v >> 12];
+          t.b = Uint8Array.from(atob(w.slice(6)), c => c.charCodeAt(0));
+        }
+      }
+    }
+    return seen;
+  }
+  pixel(x, y) {
+    const t = this.tiles[(y >> 3) * 16 + (x >> 3)];
+    return this.pal[t.p[t.b[(y & 7) * 2 + (x >> 2 & 1)] >> (x & 3) * 2 & 3]] || 0;
+  }
+  draw(canvas) {
+    const g = canvas.getContext('2d'), img = g.createImageData(128, 128);
+    for (let y = 0, o = 0; y < 128; y++) for (let x = 0; x < 128; x++, o += 4) {
+      const v = this.pixel(x, y);
+      img.data[o] = (v >> 11) * 255 / 31;
+      img.data[o + 1] = (v >> 5 & 63) * 255 / 63;
+      img.data[o + 2] = (v & 31) * 255 / 31;
+      img.data[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }
+}
+
+const pic = new Picture();
+let picDirty = false, pixMode = false, hdTimer = null;
+
+$('lcdMode').onclick = async () => {
+  pixMode = !pixMode;
+  $('lcdInner').classList.toggle('pix', pixMode);
+  $('lcdMode').textContent = pixMode ? 'PİKSEL' : 'HD';
+  if (link && pixMode) {
+    try {
+      const full = await link.cmd('pic', 8000);
+      if (pic.feed(full.map(l => l.slice(1)))) pic.draw($('lcd'));
+      await link.cmd('pic s', 3000);
+    } catch {}
+  } else if (link && !pixMode) {
+    refreshHd();
+  }
+};
+
+async function refreshHd() {
+  if (!link || pixMode) return;
+  try {
+    const st = await link.cmd('state', 3000);
+    const sl = st.find(l => l.startsWith('@screen')) || '';
+    const fm = sl.match(/freq\s+(\S+)/), rm = sl.match(/rssi\s+(-?\d+)/), sm = sl.match(/^@screen\s+(\S+)/);
+    const sc = await link.cmd('screen', 3000);
+    const rows = sc.filter(l => /^@[0-9A-Fa-f]{2}\|/.test(l)).map(l => l.slice(4).replace(/\|$/, ''));
+    if (sm && sm[1] === 'MAIN' && rows.length >= 4) {
+      $('hdMain').style.display = 'block';
+      $('hdRaw').style.display = 'none';
+      $('hdTopL').textContent = (rows[0].trim() || 'TA7OZY') + ' • BT';
+      $('hdChA').textContent = rows[1].trim() || 'KANAL A';
+      if (fm) $('hdFrA').textContent = fm[1];
+      $('hdMtA').innerHTML = `<span class="hd-pwr">TX</span><span>${rows[2].trim()}</span>`;
+      if (rows[3]) $('hdChB').textContent = rows[3].trim();
+      if (rows[4]) $('hdMtB').textContent = rows[4].trim();
+      const rssi = rm ? +rm[1] : -120;
+      const bars = Math.max(0, Math.min(10, Math.round((rssi + 115) / 6)));
+      $('hdSm').querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i < bars));
+      $('hdTopR').textContent = rm ? `${rssi} dBm` : 'CANLI';
+    } else {
+      $('hdMain').style.display = 'none';
+      $('hdRaw').style.display = 'block';
+      $('hdTopL').textContent = (sm ? sm[1] : 'EKRAN') + ' • TA7OZY';
+      $('hdTopR').textContent = rm ? `${rm[1]} dBm` : 'CANLI';
+      $('hdRaw').textContent = rows.join('\n') || '(Ekran boş)';
+    }
+  } catch {}
+}
+
+// ---- Baglanti katmani (BT & USB)
+let link = null, picBuf = [];
+class Link {
+  constructor(write) { this.write = write; this.buf = ''; this.lines = []; this.wait = null; this.busy = false; }
+  feed(text) {
+    this.buf += text;
+    let i;
+    while ((i = this.buf.indexOf('\n')) >= 0) {
+      const l = this.buf.slice(0, i).trim(); this.buf = this.buf.slice(i + 1);
+      if (!l) continue;
+      if (l[0] === '~') {
+        if (pic.feed([l.slice(1)])) {
+          if (!picDirty) { picDirty = true; requestAnimationFrame(() => { picDirty = false; pic.draw($('lcd')); }); }
+        }
+        continue;
+      }
+      if (!l.startsWith('@')) { radioLine(l); continue; }
+      this.lines.push(l);
+      if ((l === '@ok' || l.startsWith('@err')) && this.wait) { this.wait(); this.wait = null; }
+    }
+  }
+  async cmd(c, ms = 6000) {
+    while (this.busy) await new Promise(r => setTimeout(r, 25));
+    this.busy = true;
+    try {
+      this.lines = [];
+      const done = new Promise((res, rej) => {
+        const tm = setTimeout(() => { if (this.wait) { this.wait = null; rej(new Error('telsiz cevap vermedi')); } }, ms);
+        this.wait = () => { clearTimeout(tm); res(); };
+      });
+      await this.write('\r\n!' + c + '\r\n');
+      await done;
+      const out = this.lines.slice();
+      const err = out.find(l => l.startsWith('@err'));
+      if (err) {
+        let msg = err.replace(/^@err\s*/, '') || 'reddedildi';
+        if (msg.includes('app is open')) msg = 'Telsizde bir uygulama açık. Ayar yazmak için EXIT ile ana ekrana dön.';
+        throw new Error(msg);
+      }
+      return out;
+    } finally { this.busy = false; }
+  }
+}
+
+async function connectBT() {
+  // Tek seferde acceptAllDevices: ilk pencerede bos cikma sorununu kokten cozer
+  const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [NUS] });
+  status('Bağlanıyor: ' + (dev.name || 'telsiz') + '...');
+  const gatt = await dev.gatt.connect();
+  const svc = await gatt.getPrimaryService(NUS);
+  const rx = await svc.getCharacteristic(NUS_RX), tx = await svc.getCharacteristic(NUS_TX);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  link = new Link(async s => {
+    const b = enc.encode(s);
+    for (let i = 0; i < b.length; i += 20) await rx.writeValueWithoutResponse(b.subarray(i, i + 20));
+  });
+  tx.addEventListener('characteristicvaluechanged', e => link.feed(dec.decode(e.target.value)));
+  await tx.startNotifications();
+  dev.addEventListener('gattserverdisconnected', () => onDisconnect('Bluetooth bağlantısı koptu.'));
+  onConnect('BT: ' + (dev.name || 'TA7OZY'));
+}
+
+async function connectUSB() {
+  const port = await navigator.serial.requestPort();
+  await port.open({ baudRate: 115200 });
+  const w = port.writable.getWriter(), enc = new TextEncoder(), dec = new TextDecoder();
+  link = new Link(s => w.write(enc.encode(s)));
+  (async () => {
+    try {
+      const r = port.readable.getReader();
+      for (;;) { const { value, done } = await r.read(); if (done) break; link.feed(dec.decode(value)); }
+    } catch {}
+    onDisconnect('Kablo bağlantısı kapandı.');
+  })();
+  onConnect('Kablo');
+}
+
+async function onConnect(label) {
+  $('btBtn').textContent = label;
+  $('btBtn').classList.add('on');
+  for (const id of ['okuBtn','gpsBtn','elleBtn','msgBtn','posBtn']) $(id).disabled = false;
+  updateDirtyBtn();
+  status('Bağlandı: ' + label + ' — HD ekran okunuyor...');
+  await refreshHd();
+  if (hdTimer) clearInterval(hdTimer);
+  hdTimer = setInterval(() => { if (link && !link.busy && !pixMode) refreshHd(); }, 2500);
+  status('Bağlandı. Tuşlara basabilir veya Ayarlar\'a girebilirsin.');
+}
+
+function onDisconnect(msg) {
+  link = null;
+  if (hdTimer) { clearInterval(hdTimer); hdTimer = null; }
+  $('btBtn').textContent = 'BT Bağlan';
+  $('btBtn').classList.remove('on');
+  for (const id of ['okuBtn','gpsBtn','elleBtn','msgBtn','posBtn']) $(id).disabled = true;
+  updateDirtyBtn();
+  status(msg);
+}
+
+$('btBtn').onclick = async () => {
+  if (!('bluetooth' in navigator)) return alert('Bu tarayıcıda Web Bluetooth yok. Android veya Windows Chrome kullan.');
+  try { await connectBT(); } catch (e) { status('BT hata: ' + e.message); }
+};
+$('usbBtn').onclick = async () => {
+  try { await connectUSB(); } catch (e) { status('Kablo hata: ' + e.message); }
+};
+if ('serial' in navigator) $('usbBtn').style.display = 'inline-block';
+
+// ---- Tus takimi (fare + dokunmatik + titresim)
+document.querySelectorAll('[data-k]').forEach(btn => {
+  btn.onclick = async () => {
+    if (navigator.vibrate) navigator.vibrate(15);
+    const k = btn.dataset.k;
+    if (!link) { status('Önce üstten BT Bağlan\'a dokun (' + k + ')'); return; }
+    try {
+      await link.cmd('key ' + k, 3000);
+      status('Tuş: ' + k);
+      if (!pixMode) setTimeout(refreshHd, 250);
+    } catch (e) { status('Tuş hatası: ' + e.message); }
+  };
+});
+
+// ---- Ayarlar & Kilavuz verisi
+const BTN_OPTS = ['NONE','MONITOR','SCAN','A/B','VFO/MR','W/N','POWER','LAMP','WATCH MODE','KEY LOCK','SQUELCH +','SQUELCH -','REVERSE','CH TO VFO','TEMP SKIP','FM RADIO','WEATHER','HEARD','SIGNAL METER','CHANNELS','APRS','FREQ COPY','WATERFALL','HAM REF','THEME','ENH SPECTRUM','LEVEL','ANTEN TEST'];
+const SECTIONS = [
+  { title:'1. CHANNEL (Kanal)', items:[
+    { id:20, name:'CH NAME', type:'text', def:'ALI DAGI', desc:'Kanal adı.' },
+    { id:12, name:'SHIFT', type:'list', opts:['OFF','+','-'], def:2, desc:'Röle yönü (OFF, +, -).' },
+    { id:14, name:'TX POWER', type:'list', opts:['5W','2W','1W','500MW','250MW','125MW','OFF'], def:0, desc:'Çıkış gücü (5W..125mW, OFF).' },
+    { id:8,  name:'BANDWIDTH', type:'list', opts:['WIDE','NARROW'], def:0, desc:'Amatörde WIDE, PMR\'de NARROW.' },
+    { id:9,  name:'MODULATION', type:'list', opts:['AUTO','FM','AM','USB','APRS'], def:0, desc:'Genelde AUTO bırakılır.' },
+    { id:7,  name:'STEP', type:'list', opts:['2.5K','5K','6.25K','10K','12.5K','20K','25K','50K','100K'], def:6, desc:'VFO frekans adımı.' },
+    { id:5,  name:'SQUELCH', type:'list', opts:['0','1','2','3','4','5','6','7','8','9'], def:3, desc:'Susturucu (3–4 günlük ideal).' },
+    { id:19, name:'SCAN ADD', type:'list', opts:['OFF','ON'], def:1, desc:'Taramaya dahil et.' }
+  ]},
+  { title:'2. SCAN (Tarama)', items:[
+    { id:0,  name:'A/B', type:'list', opts:['A','B'], def:0, desc:'Aktif satır.' },
+    { id:2,  name:'MEMORY', type:'list', opts:['VFO','CHANNELS'], def:1, desc:'Kanal / VFO kipi.' },
+    { id:1,  name:'WATCH MODE', type:'list', opts:['SINGLE VFO','SINGLE WATCH','DUAL WATCH'], def:2, desc:'Çift dinleme / tek ekran.' },
+    { id:4,  name:'SCAN MODE', type:'list', opts:['TIME','CARRIER','SEARCH'], def:1, desc:'Tarama kipi.' },
+    { id:16, name:'TSCAN SAVE', type:'list', opts:['RX+TX','RX','TX'], def:0, desc:'Bulunan tonu kaydetme.' },
+    { id:60, name:'SKIP TIME', type:'list', opts:['SESSION','5 MIN','10 MIN','15 MIN'], def:0, desc:'Geçici atlama süresi.' }
+  ]},
+  { title:'3. TRANSMIT (Gönderme)', items:[
+    { id:28, name:'TX TIMEOUT', type:'list', opts:['OFF','15S','30S','45S','60S','75S','90S','105S','120S','135S','150S','165S','180S'], def:6, desc:'En uzun yayın süresi.' },
+    { id:29, name:'BUSY LOCK', type:'list', opts:['OFF','ON'], def:0, desc:'Meşgul kanalda mandalı engelle.' },
+    { id:30, name:'ROGER', type:'list', opts:['OFF','ON'], def:0, desc:'Mandal sonu bip sesi.' },
+    { id:31, name:'TAIL ELIM', type:'list', opts:['OFF','ON'], def:1, desc:'Kuyruk hışırtısını kes.' },
+    { id:32, name:'RPT TAIL', type:'list', opts:['0MS','100MS','200MS','300MS','400MS','500MS','600MS','700MS','800MS','900MS','1000MS'], def:5, desc:'Röle kuyruk susturma.' },
+    { id:33, name:'PTT ID', type:'list', opts:['OFF','BOT','EOT','BOTH'], def:0, desc:'DTMF kimlik gönderimi.' },
+    { id:34, name:'SIDETONE', type:'list', opts:['OFF','KEYS','ID','BOTH'], def:1, desc:'DTMF tuş sesi.' },
+    { id:35, name:'VOX', type:'list', opts:['OFF','ON'], def:0, desc:'Sesle mandal (günlükte OFF).' },
+    { id:36, name:'VOX LEVEL', type:'list', opts:['1','2','3','4','5','6','7','8','9'], def:4, desc:'VOX hassasiyeti.' },
+    { id:37, name:'VOX DELAY', type:'list', opts:['500MS','600MS','700MS','800MS','900MS','1000MS','1100MS','1200MS','1300MS','1400MS','1500MS','1600MS','1700MS','1800MS','1900MS','2000MS'], def:6, desc:'VOX çıkış gecikmesi.' },
+    { id:38, name:'DTMF HOLD', type:'list', opts:['3S','4S','5S','6S','7S','8S','9S','10S'], def:1, desc:'DTMF ekranda kalma.' },
+    { id:58, name:'MIC METER', type:'list', opts:['OFF','ON'], def:1, desc:'Konuşurken mikrofon çubuğu.' }
+  ]},
+  { title:'4. APPS (FM & APRS)', items:[
+    { id:200, name:'FM RADIO STATION', type:'text', def:'95.6', desc:'FM radyo frekansı.' },
+    { id:201, name:'FM RADIO VOLUME', type:'list', opts:['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'], def:10, desc:'FM radyo sesi.' },
+    { id:202, name:'APRS CALL SIGN', type:'text', def:'TA7OZY', desc:'APRS çağrı işareti.' },
+    { id:203, name:'APRS SSID', type:'list', opts:['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'], def:7, desc:'SSID (7 = el telsizi).' },
+    { id:204, name:'APRS ICON', type:'list', opts:['PERSON','CAR','HOUSE','BIKE','TRUCK','RV','BOAT','JEEP'], def:0, desc:'aprs.fi simgesi.' },
+    { id:205, name:'APRS BEACON', type:'list', opts:['OFF','10 MIN','20 MIN','30 MIN'], def:0, desc:'Otomatik konum aralığı.' },
+    { id:206, name:'APRS LATITUDE', type:'text', def:'38.70167', desc:'Enlem.' },
+    { id:207, name:'APRS LONGITUDE', type:'text', def:'35.55667', desc:'Boylam.' }
+  ]},
+  { title:'5. SYSTEM & BLUETOOTH', items:[
+    { id:55, name:'BLUETOOTH', type:'list', opts:['OFF','ON'], def:1, desc:'Bluetooth aç/kapa.' },
+    { id:6,  name:'VOLUME', type:'list', opts:['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'], def:10, desc:'Hoparlör sesi.' },
+    { id:57, name:'MIC GAIN', type:'list', opts:['-15','-14','-13','-12','-11','-10','-9','-8','-7','-6','-5','-4','-3','-2','-1','0','+1','+2','+3','+4','+5','+6','+7','+8','+9','+10','+11','+12','+13','+14','+15'], def:23, desc:'Mikrofon kazancı (+8 ayarlı).' },
+    { id:27, name:'BEEP', type:'list', opts:['OFF','ON'], def:0, desc:'Tuş bip sesi.' },
+    { id:26, name:'BACKLIGHT', type:'list', opts:['ALWAYS','5S','10S','15S','20S'], def:4, desc:'Ekran ışığı süresi.' },
+    { id:61, name:'BRIGHTNESS', type:'list', opts:['100%','50%','25%','10%'], def:0, desc:'Ekran parlaklığı.' },
+    { id:41, name:'SHOW A AS', type:'list', opts:['NAME','FREQ','NUMBER'], def:1, desc:'A satırı görünümü.' },
+    { id:42, name:'SHOW B AS', type:'list', opts:['NAME','FREQ','NUMBER'], def:1, desc:'B satırı görünümü.' },
+    { id:43, name:'BATTERY', type:'list', opts:['ICON','PERCENT','VOLTS'], def:0, desc:'Pil göstergesi.' },
+    { id:45, name:'BAT SAVE', type:'list', opts:['OFF','1:1','1:2','1:4'], def:3, desc:'Pil tasarrufu.' },
+    { id:44, name:'SLEEP', type:'list', opts:['OFF','1 MIN','5 MIN','10 MIN','15 MIN','30 MIN','1 HOUR','2 HOURS'], def:6, desc:'Uyku süresi.' },
+    { id:54, name:'AM FIX', type:'list', opts:['OFF','ON'], def:1, desc:'Hava bandı (AM) netleştirme.' },
+    { id:40, name:'MENU EXIT', type:'list', opts:['5S','10S','15S','20S','25S','30S','35S','40S','45S','50S','60S'], def:1, desc:'Menüden çıkış süresi.' },
+    { id:24, name:'RADIO NAME', type:'text', def:'TA7OZY', desc:'Telsiz adı.' }
+  ]},
+  { title:'6. BUTTON MAP (Tuş Atama)', items:[
+    { id:46, name:'= PRESS', type:'list', opts:BTN_OPTS, def:25, desc:'[ = ] tek basış.' },
+    { id:47, name:'= DOUBLE', type:'list', opts:BTN_OPTS, def:12, desc:'[ = ] çift basış.' },
+    { id:48, name:'= HOLD', type:'list', opts:BTN_OPTS, def:1, desc:'[ = ] basılı tutma.' },
+    { id:50, name:'LAMP PRESS', type:'list', opts:BTN_OPTS, def:7, desc:'Sol yan fener tuşu.' },
+    { id:51, name:'A/B HOLD', type:'list', opts:BTN_OPTS, def:0, desc:'A/B basılı tutma.' },
+    { id:52, name:'V/M HOLD', type:'list', opts:BTN_OPTS, def:0, desc:'V/M basılı tutma.' },
+    { id:53, name:'MENU HOLD', type:'list', opts:BTN_OPTS, def:0, desc:'MENU basılı tutma.' }
+  ]}
+];
+
+const ITEM_MAP = new Map(), radioVal = {}, dirty = new Map();
+function updateDirtyBtn() {
+  $('kaydetTum').textContent = `Telsize Kaydet (${dirty.size})`;
+  $('kaydetTum').disabled = !link || dirty.size === 0;
+}
+function renderSettings() {
+  const host = $('ayarListesi'); host.innerHTML = '';
+  for (const sec of SECTIONS) {
+    const det = document.createElement('details'); det.className = 'sec';
+    det.innerHTML = `<summary><span>${sec.title}</span><span style="color:var(--dim);font-size:12px">${sec.items.length}</span></summary><div class="sec-body"></div>`;
+    const body = det.querySelector('.sec-body');
+    for (const it of sec.items) {
+      ITEM_MAP.set(it.id, it);
+      const cur = radioVal[it.id] || { raw: String(it.def), text: it.type === 'list' ? it.opts[it.def] : String(it.def) };
+      radioVal[it.id] = cur;
+      const row = document.createElement('div'); row.className = 'item'; row.id = 'it-' + it.id;
+      row.innerHTML = `<div class="item-head"><span class="item-name">${it.name}</span><span class="item-val" id="val-${it.id}">${cur.text}</span></div><div class="item-desc">${it.desc}</div><div class="ctrl-row"></div>`;
+      const cr = row.querySelector('.ctrl-row');
+      let inp;
+      if (it.type === 'list') {
+        inp = document.createElement('select');
+        it.opts.forEach((o, i) => { const op = document.createElement('option'); op.value = String(i); op.textContent = o; if (String(i) === String(cur.raw)) op.selected = true; inp.appendChild(op); });
+      } else { inp = document.createElement('input'); inp.type = 'text'; inp.value = cur.text; }
+      inp.id = 'inp-' + it.id;
+      inp.onchange = inp.oninput = () => {
+        const nv = inp.value.trim(), orig = it.type === 'list' ? String(radioVal[it.id].raw) : String(radioVal[it.id].text);
+        if (nv !== orig) { dirty.set(it.id, nv); row.classList.add('dirty'); } else { dirty.delete(it.id); row.classList.remove('dirty'); }
+        updateDirtyBtn();
+      };
+      cr.appendChild(inp);
+      const sb = document.createElement('button'); sb.className = 'save-one'; sb.textContent = 'Kaydet'; sb.onclick = () => saveOne(it.id);
+      cr.appendChild(sb);
+      body.appendChild(row);
+    }
+    host.appendChild(det);
+  }
+}
+renderSettings();
+
+$('q').oninput = () => {
+  const s = $('q').value.trim().toLocaleLowerCase('tr');
+  document.querySelectorAll('#ayarListesi details.sec').forEach(sec => {
+    const items = [...sec.querySelectorAll('.item')];
+    if (!s) { sec.classList.remove('hidden'); items.forEach(e => e.classList.remove('hidden')); return; }
+    let any = false;
+    items.forEach(e => { const h = e.textContent.toLocaleLowerCase('tr').includes(s); e.classList.toggle('hidden', !h); if (h) any = true; });
+    sec.classList.toggle('hidden', !any); if (any) sec.open = true;
+  });
+};
+
+$('okuBtn').onclick = async () => {
+  if (!link) return;
+  $('okuBtn').disabled = true; $('okuBtn').textContent = 'Okunuyor...';
+  try {
+    const secs = await link.cmd('set');
+    let n = 0;
+    for (const l of secs) {
+      const m = l.match(/^@sec (\d+) (\d+) (.*)/); if (!m) continue;
+      let at = 0;
+      for (;;) {
+        const r = await link.cmd(`set sec ${m[1]} ${at}`);
+        const rows = r.filter(x => x.startsWith('@set ')); at += rows.length;
+        for (const x of rows) {
+          const k = x.match(/^@set (\d+) (\w+) (\S+) (\S+) (.*?)\|(.*)$/); if (!k) continue;
+          const id = +k[1], type = k[2], cur = k[4], val = k[6].trim(), it = ITEM_MAP.get(id);
+          radioVal[id] = { raw: type === 'list' ? cur : val, text: val };
+          if (it) { $('val-' + id).textContent = val; $('inp-' + id).value = it.type === 'list' ? cur : val; $('it-' + id).classList.remove('dirty'); dirty.delete(id); n++; }
+        }
+        if (!r.includes('@more') || !rows.length) break;
+      }
+    }
+    status(`Telsizden ${n} ayar okundu.`);
+  } catch (e) { alert('Okuma hatası: ' + e.message); }
+  finally { $('okuBtn').disabled = !link; $('okuBtn').textContent = 'Telsizden Oku'; updateDirtyBtn(); }
+};
+
+async function saveOne(id) {
+  if (!link) return;
+  const it = ITEM_MAP.get(id), nv = dirty.get(id); if (nv === undefined) return;
+  try {
+    const r = await link.cmd(`set put ${id} ${nv}`);
+    let show = it.type === 'list' ? (it.opts[+nv] ?? nv) : nv;
+    const ln = r.find(l => l.startsWith('@set '));
+    if (ln) { const k = ln.match(/^@set (\d+) (\w+) (\S+) (\S+) (.*?)\|(.*)$/); if (k) show = k[6].trim(); }
+    radioVal[id] = { raw: nv, text: show };
+    $('val-' + id).textContent = show; $('it-' + id).classList.remove('dirty'); dirty.delete(id); updateDirtyBtn();
+    status(`Kaydedildi: ${it.name} = ${show}`);
+  } catch (e) { alert(e.message); }
+}
+$('kaydetTum').onclick = async () => {
+  const ids = [...dirty.keys()];
+  if (!ids.length || !confirm(`${ids.length} ayar telsize kaydedilsin mi?`)) return;
+  for (const id of ids) await saveOne(id);
+};
+
+// ---- APRS Konum & Mesaj
+const fmt = n => n.toFixed(5);
+const sade = s => s.replace(/ç/g,'c').replace(/Ç/g,'C').replace(/ğ/g,'g').replace(/Ğ/g,'G').replace(/ı/g,'i').replace(/İ/g,'I').replace(/ö/g,'o').replace(/Ö/g,'O').replace(/ş/g,'s').replace(/Ş/g,'S').replace(/ü/g,'u').replace(/Ü/g,'U').replace(/[^\x20-\x7e]/g,'?');
+async function writePos(lat, lon) {
+  await link.cmd(`set put 206 ${fmt(lat)}`); await link.cmd(`set put 207 ${fmt(lon)}`);
+  $('konumOut').textContent = `Telsize yazıldı: ${fmt(lat)}, ${fmt(lon)}`; status('Konum telsize yazıldı.');
+}
+$('gpsBtn').onclick = () => {
+  if (!navigator.geolocation) return alert('GPS desteklenmiyor.');
+  $('konumOut').textContent = 'GPS bekleniyor...';
+  navigator.geolocation.getCurrentPosition(
+    async p => { try { await writePos(p.coords.latitude, p.coords.longitude); } catch (e) { alert(e.message); } },
+    e => { $('konumOut').textContent = 'GPS hatası: ' + e.message; },
+    { enableHighAccuracy: true, timeout: 20000 }
+  );
+};
+$('elleBtn').onclick = async () => {
+  const m = $('elle').value.match(/-?\d+(?:[.,]\d+)?/g);
+  if (!m || m.length < 2) return alert('İki sayı yaz: enlem, boylam');
+  try { await writePos(parseFloat(m[0].replace(',','.')), parseFloat(m[1].replace(',','.'))); } catch (e) { alert(e.message); }
+};
+
+let cevap = null;
+function radioLine(l) {
+  const t = l.split(' ');
+  if (t[0] === 'RX') {
+    const g = $('gelen'); if (g.classList.contains('note')) { g.className = ''; g.textContent = ''; }
+    const d = document.createElement('div'); d.style.padding = '5px 0'; d.innerHTML = `<b>${t[1]}:</b> ${t.slice(2).join(' ')}`; g.prepend(d);
+    return;
+  }
+  if ((t[0] === 'OK' || t[0] === 'ERR') && cevap) { const c = cevap; cevap = null; c(l); return; }
+  if (t[0] === 'INFO') status('APRS: ' + t.slice(1).join(' '));
+}
+
+['TA7BU','TA7BU-7','YM7KAY'].forEach(c => {
+  const s = document.createElement('span'); s.className = 'chip'; s.textContent = c; s.onclick = () => { $('kime').value = c; }; $('kimeChips').appendChild(s);
+});
+$('notChips').querySelectorAll('.chip').forEach(c => c.onclick = () => { $('mesaj').value = c.dataset.t; });
+
+$('msgBtn').onclick = async () => {
+  const k = sade($('kime').value.trim()).toUpperCase(), m = sade($('mesaj').value.trim()).slice(0, 40);
+  if (!k || !m) return alert('Kime ve mesaj yaz.');
+  if (!confirm(`YAYIN (TX 144.800)\nKime: ${k}\nMesaj: ${m}\nGönderilsin mi?`)) return;
+  try {
+    const ok = new Promise((res, rej) => { cevap = res; setTimeout(() => { if (cevap === res) { cevap = null; rej(new Error('Telsizde APRS uygulaması açık mı?')); } }, 4000); });
+    await link.write(`MSG ${k} ${m}\r\n`);
+    const r = await ok; if (r.startsWith('ERR')) throw new Error(r.slice(4));
+    await link.write('SEND\r\n'); status('Mesaj gönderildi: ' + k);
+  } catch (e) { alert(e.message); }
+};
+$('posBtn').onclick = async () => {
+  if (!confirm('Kayıtlı konum APRS (144.800) ile yayınlansın mı?')) return;
+  try { await link.write('POS\r\n'); status('Konum yayını gönderildi.'); } catch (e) { alert(e.message); }
+};
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
