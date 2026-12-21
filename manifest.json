@@ -1,1 +1,15 @@
-{"name":"TA7OZY Konum","short_name":"TA7OZY","description":"Telefonun konumunu UV-5R Mini telsizine yazar","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0b1220","theme_color":"#0b1220","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "name": "TA7OZY UV-5R Mini",
+  "short_name": "TA7OZY",
+  "description": "UV-5R Mini: APRS konum & mesaj, canlı telsiz ayarları ve Türkçe kullanım kılavuzu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
