@@ -1,5 +1,5 @@
 // TA7OZY UV-5R Mini PWA: internet varsa gunceli alir ve onbellege yazar, internet yoksa onbellekten acar.
-const CACHE = 'ta7ozy-uv5r-v4';
+const CACHE = 'ta7ozy-uv5r-v5';
 const ASSETS = ['./', './index.html', './telsiz.html', './manifest.json', './telsiz.webmanifest', './icon-192.png', './icon-512.png', './telsiz-icon-192.png', './telsiz-icon-512.png'];
 
 self.addEventListener('install', e => {
