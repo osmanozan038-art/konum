@@ -773,20 +773,29 @@ class Picture {
 const pic = new Picture();
 let picDirty = false, pixMode = false, hdTimer = null;
 
-$('lcdMode').onclick = async () => {
-  pixMode = !pixMode;
+function setPixMode(on) {
+  pixMode = on;
   $('lcdInner').classList.toggle('pix', pixMode);
-  $('lcdMode').textContent = pixMode ? 'PİKSEL' : 'HD';
+  $('lcdMode').textContent = pixMode ? 'CANLI' : 'HD';
+}
+
+$('lcdMode').onclick = async () => {
+  setPixMode(!pixMode);
   if (link && pixMode) {
+    if (hdTimer) { clearInterval(hdTimer); hdTimer = null; }
     try {
       const full = await link.cmd('pic', 8000);
       if (pic.feed(full.map(l => l.slice(1)))) pic.draw($('lcd'));
       await link.cmd('pic s', 3000);
     } catch {}
   } else if (link && !pixMode) {
-    refreshHd();
+    await refreshHd();
+    if (hdTimer) clearInterval(hdTimer);
+    hdTimer = setInterval(() => { if (link && !link.busy && !pixMode) refreshHd(); }, 2500);
   }
 };
+
+function cleanFreq(s) { return s.replace(/\s+/g, ''); }
 
 async function refreshHd() {
   if (!link || pixMode) return;
@@ -795,16 +804,27 @@ async function refreshHd() {
     const sl = st.find(l => l.startsWith('@screen')) || '';
     const fm = sl.match(/freq\s+(\S+)/), rm = sl.match(/rssi\s+(-?\d+)/), sm = sl.match(/^@screen\s+(\S+)/);
     const sc = await link.cmd('screen', 3000);
-    const rows = sc.filter(l => /^@[0-9A-Fa-f]{2}\|/.test(l)).map(l => l.slice(4).replace(/\|$/, ''));
-    if (sm && sm[1] === 'MAIN' && rows.length >= 4) {
-      $('hdMain').style.display = 'block';
+    const byY = sc.map(l => {
+      const m = /^@([0-9A-Fa-f]{2})\|(.*)\|$/.exec(l);
+      return m ? { y: parseInt(m[1], 16), t: m[2].trim() } : null;
+    }).filter(Boolean);
+    if (sm && sm[1] === 'MAIN') {
+      $('hdMain').style.display = 'flex';
       $('hdRaw').style.display = 'none';
-      $('hdTopL').textContent = (rows[0].trim() || 'TA7OZY') + ' • BT';
-      $('hdChA').textContent = rows[1].trim() || 'KANAL A';
-      if (fm) $('hdFrA').textContent = fm[1];
-      $('hdMtA').innerHTML = `<span class="hd-pwr">TX</span><span>${rows[2].trim()}</span>`;
-      if (rows[3]) $('hdChB').textContent = rows[3].trim();
-      if (rows[4]) $('hdMtB').textContent = rows[4].trim();
+      const top = byY.find(r => r.y < 0x10);
+      const chA = byY.find(r => r.y >= 0x10 && r.y <= 0x18);
+      const frA = byY.find(r => r.y > 0x18 && r.y <= 0x2C);
+      const mtA = byY.find(r => r.y > 0x2C && r.y <= 0x3F);
+      const chB = byY.find(r => r.y >= 0x40 && r.y <= 0x4C);
+      const frB = byY.find(r => r.y > 0x4C && r.y <= 0x60);
+      const mtB = byY.find(r => r.y > 0x60 && r.y <= 0x73);
+      $('hdTopL').textContent = (top ? top.t : 'TA7OZY') + ' • BT';
+      $('hdChA').textContent = chA ? chA.t : '';
+      $('hdFrA').textContent = frA ? cleanFreq(frA.t) : (fm ? fm[1] : '');
+      $('hdMtA').textContent = mtA ? mtA.t : '';
+      $('hdChB').textContent = chB ? chB.t : '';
+      $('hdFrB').textContent = frB ? cleanFreq(frB.t) : '';
+      $('hdMtB').textContent = mtB ? mtB.t : '';
       const rssi = rm ? +rm[1] : -120;
       const bars = Math.max(0, Math.min(10, Math.round((rssi + 115) / 6)));
       $('hdSm').querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i < bars));
@@ -814,7 +834,7 @@ async function refreshHd() {
       $('hdRaw').style.display = 'block';
       $('hdTopL').textContent = (sm ? sm[1] : 'EKRAN') + ' • TA7OZY';
       $('hdTopR').textContent = rm ? `${rm[1]} dBm` : 'CANLI';
-      $('hdRaw').textContent = rows.join('\n') || '(Ekran boş)';
+      $('hdRaw').textContent = byY.map(r => r.t).join('\n') || '(Ekran boş)';
     }
   } catch {}
 }
@@ -901,16 +921,28 @@ async function onConnect(label) {
   $('btBtn').classList.add('on');
   for (const id of ['okuBtn','gpsBtn','elleBtn','msgBtn','posBtn']) $(id).disabled = false;
   updateDirtyBtn();
-  status('Bağlandı: ' + label + ' — HD ekran okunuyor...');
-  await refreshHd();
-  if (hdTimer) clearInterval(hdTimer);
-  hdTimer = setInterval(() => { if (link && !link.busy && !pixMode) refreshHd(); }, 2500);
-  status('Bağlandı. Tuşlara basabilir veya Ayarlar\'a girebilirsin.');
+  status('Bağlandı: ' + label + ' — birebir canlı ekran açılıyor...');
+  if (hdTimer) { clearInterval(hdTimer); hdTimer = null; }
+  try {
+    const full = await link.cmd('pic', 8000);
+    if (pic.feed(full.map(l => l.slice(1)))) {
+      pic.draw($('lcd'));
+      setPixMode(true);
+    }
+    await link.cmd('pic s', 3000);
+    status('Canlı telsiz ekranı aktif. Tüm tuşlar ve ayarlar hazır.');
+  } catch (e) {
+    setPixMode(false);
+    await refreshHd();
+    hdTimer = setInterval(() => { if (link && !link.busy && !pixMode) refreshHd(); }, 2500);
+    status('Bağlandı (HD metin kipi).');
+  }
 }
 
 function onDisconnect(msg) {
   link = null;
   if (hdTimer) { clearInterval(hdTimer); hdTimer = null; }
+  setPixMode(false);
   $('btBtn').textContent = 'BT Bağlan';
   $('btBtn').classList.remove('on');
   for (const id of ['okuBtn','gpsBtn','elleBtn','msgBtn','posBtn']) $(id).disabled = true;
