@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b101b">
+<title>TA7OZY Telsiz — Eksiksiz Kullanım Kitapçığı</title>
+<style>
+  :root {
+    --bg:#0b101b; --card:#121927; --card2:#172133; --line:#25324a;
+    --txt:#eef3fc; --dim:#98a7c2; --acc:#3b82f6; --info:#67c8ff;
+    --tx:#ef4444; --rx:#22c55e; --warn:#f59e0b; --code:#090d16;
+  }
+  body.light {
+    --bg:#f4f6fb; --card:#ffffff; --card2:#eef2f9; --line:#d5deed;
+    --txt:#111827; --dim:#4b5563; --acc:#1d4ed8; --info:#0369a1;
+    --tx:#dc2626; --rx:#15803d; --warn:#b45309; --code:#e8eef8;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; background:var(--bg); color:var(--txt);
+    font:15px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  .layout { display:flex; min-height:100vh; max-width:1280px; margin:0 auto; }
+  nav.toc {
+    width:270px; flex:0 0 270px; position:sticky; top:0; height:100vh; overflow-y:auto;
+    background:var(--card); border-right:1px solid var(--line); padding:18px 14px;
+  }
+  .brand {
+    font-weight:900; font-size:19px; letter-spacing:1.2px; color:var(--info);
+    border-bottom:2px solid var(--acc); padding-bottom:8px; margin-bottom:10px;
+  }
+  .brand small { display:block; font-size:11.5px; color:var(--dim); font-weight:600; letter-spacing:0; margin-top:2px; }
+  .toc a {
+    display:block; color:var(--dim); text-decoration:none; padding:7px 9px;
+    border-radius:7px; font-size:13.5px; font-weight:600; margin:2px 0;
+  }
+  .toc a:hover { background:var(--card2); color:var(--txt); }
+  .toc .sub { padding-left:20px; font-size:12.5px; font-weight:500; }
+  main { flex:1; padding:22px 24px 60px; min-width:0; }
+
+  .toolbar {
+    position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    background:var(--bg); padding:10px 0 12px; border-bottom:1px solid var(--line); margin-bottom:18px;
+  }
+  .toolbar input {
+    flex:1 1 220px; background:var(--card); color:var(--txt); border:1px solid var(--line);
+    border-radius:9px; padding:9px 12px; font-size:14px; outline:none;
+  }
+  .toolbar input:focus { border-color:var(--acc); }
+  .tbtn {
+    background:var(--card2); color:var(--txt); border:1px solid var(--line);
+    border-radius:9px; padding:8px 13px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .tbtn:hover { border-color:var(--acc); }
+  .tbtn.pri { background:var(--acc); color:#fff; border-color:var(--acc); }
+
+  /* Kapak */
+  .cover {
+    background:linear-gradient(135deg, #101a30 0%, #162544 55%, #1d162c 100%);
+    color:#fff; border:1px solid #2d426b; border-radius:16px; padding:26px 24px; margin-bottom:22px;
+    box-shadow:0 12px 30px rgba(0,0,0,.35);
+  }
+  .cover-tag {
+    display:inline-block; background:rgba(59,130,246,.25); border:1px solid #60a5fa;
+    color:#bfdbfe; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:.6px;
+  }
+  .cover h1 { margin:10px 0 6px; font-size:clamp(24px,4vw,34px); letter-spacing:.5px; }
+  .cover .lead { color:#cbd5e1; margin:0 0 16px; font-size:15px; max-width:720px; }
+  .meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .meta-box { background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:9px 12px; }
+  .meta-box span { display:block; font-size:11px; color:#93c5fd; text-transform:uppercase; letter-spacing:.5px; }
+  .meta-box b { font-size:14.5px; color:#fff; }
+
+  section.sec {
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:20px; margin-bottom:18px;
+  }
+  section.sec h2 {
+    margin:0 0 12px; font-size:20px; color:var(--info);
+    border-left:4px solid var(--acc); padding-left:10px;
+  }
+  section.sec h3 { margin:16px 0 8px; font-size:16px; color:var(--txt); }
+  p { margin:6px 0 10px; }
+  ul, ol { margin:6px 0 12px; padding-left:22px; }
+  li { margin:4px 0; }
+
+  .alert {
+    border-radius:10px; padding:11px 14px; margin:10px 0; font-size:14px;
+    border-left:4px solid var(--tx); background:rgba(239,68,68,.13);
+  }
+  .alert.tip { border-left-color:var(--rx); background:rgba(34,197,94,.12); }
+  .alert.warn { border-left-color:var(--warn); background:rgba(245,158,11,.13); }
+
+  /* Ekran semasi */
+  .lcd-demo {
+    max-width:340px; margin:12px auto; background:#000; border:3px solid #334155;
+    border-radius:12px; overflow:hidden; font-family:ui-monospace,Consolas,monospace; color:#fff;
+  }
+  .ld-top {
+    display:flex; justify-content:space-between; align-items:center;
+    background:#172554; padding:4px 8px; font-size:12px; font-weight:800;
+  }
+  .ld-mid { padding:8px 10px; }
+  .ld-row { margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #1e293b; }
+  .ld-row:last-child { border-bottom:0; margin-bottom:0; padding-bottom:0; }
+  .ld-head { display:flex; justify-content:space-between; font-size:12px; }
+  .ld-ab { background:#ef4444; color:#fff; padding:0 5px; border-radius:3px; font-weight:900; margin-right:5px; }
+  .ld-ab.b { background:#1e3a8a; color:#93c5fd; }
+  .ld-freq { font-size:26px; font-weight:900; letter-spacing:1px; line-height:1.1; margin:2px 0; }
+  .ld-tags { display:flex; justify-content:space-between; font-size:11px; color:#93c5fd; }
+  .ld-bot {
+    background:#ef4444; color:#fff; text-align:center; font-weight:900; font-size:13px;
+    padding:3px 6px; border-left:5px solid #f59e0b; border-right:5px solid #f59e0b;
+  }
+
+  /* Tablolar */
+  .twrap { overflow-x:auto; margin:10px 0; border:1px solid var(--line); border-radius:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th {
+    background:var(--card2); color:var(--info); text-align:left;
+    padding:9px 10px; border-bottom:2px solid var(--line); white-space:nowrap;
+  }
+  td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  .k {
+    display:inline-block; font-family:ui-monospace,Consolas,monospace; font-weight:800;
+    background:var(--code); border:1px solid var(--line); padding:1px 7px; border-radius:5px;
+    font-size:12.5px; white-space:nowrap;
+  }
+  .b {
+    display:inline-block; padding:1px 7px; border-radius:5px; font-size:11.5px; font-weight:800;
+    font-family:ui-monospace,Consolas,monospace; white-space:nowrap;
+  }
+  .b.rx { background:rgba(34,197,94,.2); color:var(--rx); }
+  .b.tx { background:rgba(239,68,68,.2); color:var(--tx); }
+  .b.wn { background:rgba(245,158,11,.2); color:var(--warn); }
+  .b.in { background:rgba(59,130,246,.2); color:var(--info); }
+
+  .menu-item {
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0;
+    background:var(--card2);
+  }
+  .mi-h { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:baseline; margin-bottom:4px; }
+  .mi-n { font-weight:800; color:var(--info); font-size:14.5px; }
+  .mi-o { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:var(--warn); }
+  .mi-d { font-size:13.8px; color:var(--txt); }
+  .mi-r { font-size:12.5px; color:var(--rx); margin-top:4px; font-weight:600; }
+
+  .hidden { display:none !important; }
+  footer { text-align:center; color:var(--dim); font-size:12.5px; margin-top:26px; padding-top:14px; border-top:1px solid var(--line); }
+
+  @media (max-width:900px) {
+    .layout { flex-direction:column; }
+    nav.toc { position:static; width:100%; height:auto; border-right:0; border-bottom:1px solid var(--line); }
+    .toc-links { display:flex; flex-wrap:wrap; gap:4px; }
+    .toc a { font-size:12.5px; padding:5px 8px; background:var(--card2); }
+    .toc .sub { display:none; }
+    main { padding:14px 12px 40px; }
+  }
+  @media print {
+    body { background:#fff !important; color:#000 !important; --card:#fff; --card2:#f3f4f6; --line:#cbd5e1; --txt:#000; --dim:#374151; --info:#1e3a8a; --code:#f1f5f9; }
+    nav.toc, .toolbar { display:none !important; }
+    section.sec { break-inside:avoid-page; box-shadow:none; }
+    .cover { background:#1e293b !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc">
+    <div class="brand">
+      TA7OZY TELSİZ
+      <small>Yazar &amp; Programcı: Osman OZAN</small>
+    </div>
+    <div class="toc-links">
+      <a href="#kapak">1. Cihaz &amp; Altın Kurallar</a>
+      <a href="#ekran">2. Ana Ekran Anatomisi</a>
+      <a href="#kisayollar">3. Tüm Tuş &amp; Kısayollar</a>
+      <a href="#m-channel">4. Menü 1: CHANNEL (Kanal)</a>
+      <a href="#m-scan">5. Menü 2: SCAN &amp; ZONES</a>
+      <a href="#m-tx">6. Menü 3: TRANSMIT</a>
+      <a href="#m-apps">7. Menü 4: APPS (15 Uygulama)</a>
+      <a href="#m-sys">8. Menü 5: SYSTEM &amp; Gizli Menü</a>
+      <a href="#m-about">9. Menü 6: ABOUT &amp; Kurtarma</a>
+      <a href="#bantlar">10. PMR446, Hava Bandı &amp; 358 Kanal</a>
+      <a href="#telefon">11. Telefon / Tablet Kullanımı</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <input id="ara" type="search" placeholder="Kitapçıkta ara (ör. squelch, bright, reverse, pmr, aprs, zone, 12.5)...">
+      <button id="temaBtn" class="tbtn">Gündüz / Gece</button>
+      <button onclick="window.print()" class="tbtn pri">PDF / Yazdır</button>
+    </div>
+
+    <!-- KAPAK -->
+    <div id="kapak" class="cover">
+      <span class="cover-tag">RESMÎ ÖZEL KULLANIM KİTAPÇIĞI • SÜRÜM v1.0.26-ozan35</span>
+      <h1>TA7OZY TELSİZ</h1>
+      <p class="lead">
+        Baofeng UV-5R Mini donanımı üzerine özel olarak geliştirilmiş <b>TA7OZY Telsiz</b> yazılımının her ekranını,
+        her menüsünü, her değişkenini, tüm kısayol tuşlarını ve 15 yerleşik/özel uygulamasını anlatan eksiksiz başvuru kitabı.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-box"><span>Yazar &amp; Programcı</span><b>Osman OZAN (TA7OZY)</b></div>
+        <div class="meta-box"><span>Telsiz &amp; Sistem</span><b>TA7OZY • v1.0.26-ozan35</b></div>
+        <div class="meta-box"><span>Hafıza &amp; Bölgeler</span><b>358 Kanal • 13 Bölge (12.5K)</b></div>
+        <div class="meta-box"><span>APRS Kimliği</span><b>TA7OZY-7 • 144.800 MHz</b></div>
+      </div>
+    </div>
+
+    <section class="sec">
+      <h2>1. Cihaz Özeti ve Altın Kurallar</h2>
+      <p><b>TA7OZY Telsiz</b>, çift bantlı (VHF 144–146 MHz / UHF 430–440 MHz + PMR446 + Hava Bandı RX + FM Radyo) taşınabilir amatör el telsizidir. Kişiselleştirilmiş sistem yazılımı sayesinde standart cihazlarda bulunmayan akıllı ekran ışığı (MAX/MIN), 8 çizgili gerçek güç göstergesi, voltaj + yürüyen ışıklı şarj ikonu, kaydırılabilir bölge listesi, PTT'de gerçek TX frekansı gösterimi, son 10 saniye flaşlı zaman aşımı uyarısı, APRS konum/mesaj ve Bluetooth canlı ekran kumandası sunar.</p>
+      <div class="alert">
+        <b>ALTIN KURAL 1 — Ekranda "UPDATE" çıkarsa MENU'ya BASMA, EXIT'e bas!</b><br>
+        Resmî güncelleme ekranı özel <b>TA7OZY (ozan35)</b> yazılımının ve <b>aprs_ozan4</b> uygulamasının üzerine yazar. Güncelleme sadece kendi bilgisayarımızdan yapılır.
+      </div>
+      <div class="alert warn">
+        <b>ALTIN KURAL 2 — Yayın Güvenliği:</b> Hava bandında (108–136 MHz) sadece dinleme yapılır. PMR446 kanallarında (446.006–446.193 MHz) <code>HAM+PMR446</code> kilidi düşük güç (<code>1W</code>/<code>500mW</code>) ve dar bant (<code>NARROW</code>) ister. Antensiz mandal (PTT) basma.
+      </div>
+      <div class="alert tip">
+        <b>ALTIN KURAL 3 — Yedek Güvencesi:</b> Bilgisayardaki <code>YEDEK_2026-12-21_ozan35.zip</code> dosyası tüm 358 kanal, 13 bölge, sistem yazılımı (<code>ozan35.bin</code>), APRS (<code>aprs_ozan4.bin</code>) ve telefon uygulamasını içerir.
+      </div>
+    </section>
+
+    <!-- ANA EKRAN -->
+    <section id="ekran" class="sec">
+      <h2>2. Ana Ekran Anatomisi</h2>
+      <p>Telsiz açıldığında karşına çıkan ana ekran 4 bölgeden oluşur:</p>
+      <div class="lcd-demo">
+        <div class="ld-top">
+          <span>BT • DW</span>
+          <span style="color:#4ade80">8.1V [▮▮▮▮]</span>
+        </div>
+        <div class="ld-mid">
+          <div class="ld-row">
+            <div class="ld-head"><span><span class="ld-ab">A</span>ALI DAGI</span><span style="color:#4ade80">12S</span></div>
+            <div class="ld-freq">439.400<small style="font-size:15px">00</small></div>
+            <div class="ld-tags"><span>FM W <b style="color:#ef4444">5W</b> - 88.5</span><span>SQ3</span></div>
+          </div>
+          <div class="ld-row">
+            <div class="ld-head"><span><span class="ld-ab b">B</span>ERCIYES</span><span style="color:#94a3b8">2M</span></div>
+            <div class="ld-freq" style="color:#93c5fd">145.700<small style="font-size:15px">00</small></div>
+            <div class="ld-tags"><span>FM W <b style="color:#f59e0b">5W</b> - 88.5</span><span>SQ3</span></div>
+          </div>
+        </div>
+        <div class="ld-bot">&lt;&lt; SON 10S &gt;&gt;</div>
+      </div>
+
+      <ul>
+        <li><b>Üst Durum Çubuğu (Mavi Şerit):</b>
+          <ul>
+            <li><b>Sol köşe:</b> <code>F</code> (sarı kutu — fonksiyon tuşu aktif), <b>Bluetooth</b> simgesi (beyaz), veya okunmamış mesaj simgesi.</li>
+            <li><b>Orta simgeler:</b> <code>DW</code> (Çift dinleme aktif), tarama simgesi, fener simgesi, tuş kilidi (<code>LOCK</code>).</li>
+            <li><b>Sağ köşe (Pil &amp; Voltaj):</b> <code>ICON+V</code> modunda <b>1 piksel büyütülmüş voltaj (ör. 8.1V) + 4 bölmeli pil bar ikonu</b> yan yana görünür. USB-C şarja takıldığında pil çerçevesi yeşile döner; mevcut doluluk kadar bölme sabit yeşil durur, kalan bölmelerde <b>soldan sağa yürüyen sarı-yeşil ışık</b> akar.</li>
+          </ul>
+        </li>
+        <li><b>A ve B Kanal Satırları:</b>
+          <ul>
+            <li>Aktif satırın harfi <b>kırmızı kutu</b> içinde görünür (PTT bu satırdan gönderir).</li>
+            <li>Kanal adının sağında dinleme sırasında <b>en son sinyal duyulma süresi</b> yazar (<code>12S</code> = 12 saniye önce yeşil kutuda; <code>2M</code> = 2 dakika önce; <code>1H</code> = 1 saat önce).</li>
+            <li><b>Gönderme (PTT) anında:</b>
+              <ul>
+                <li>Frekans <b>kırmızıya</b> döner ve röle veya <b>REV (tersleme)</b> modundaysan <b>gerçek gönderme (TX) frekansını</b> gösterir; mandalı bırakınca anında alış/REV frekansına döner.</li>
+                <li>Sağ üstte TX anten simgesi ve yanında <b>8 çizgili güç bar grafiği</b> çıkar: <span class="b tx">5W = 8</span> <span class="b wn">2W = 5</span> <span class="b wn">1W = 4</span> <span class="b in">500mW = 3</span> <span class="b in">250mW = 2</span> <span class="b rx">125mW = 1</span>.</li>
+              </ul>
+            </li>
+            <li>Alt etiket satırı: Mod (<code>FM/AM/USB</code>), Bant (<code>W/N</code>), Güç (<code>5W..125mW</code>), Shift yönü (<code>+ / -</code>), Ton (<code>88.5</code> veya <code>D023N</code>) ve Susturucu (<code>SQ3</code>).</li>
+          </ul>
+        </li>
+        <li><b>Alt Bilgi &amp; Uyarı Şeridi:</b>
+          <ul>
+            <li>Konuşurken <b>parlak sarı</b> <code>TX 0:15</code> süresi + sağda canlı <b>mikrofon seviye çubuğu</b> görünür.</li>
+            <li><b>TX Timeout son 10 saniye:</b> Sürenin bitmesine 10 saniye kala alt şeridin tamamı kırmızı/sarı flaş yapan <b><code>&lt;&lt; SON 10S &gt;&gt;</code></b> uyarısına dönüşür (cümleni toparlaman için).</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <!-- KISAYOLLAR -->
+    <section id="kisayollar" class="sec">
+      <h2>3. Tüm Tuşlar ve Kısayol Tablosu</h2>
+      <p><b>Basış türleri:</b> <b>Kısa bas</b> = dokun bırak. <b>Çift bas</b> = hızlıca 2 kez bas. <b>Uzun bas</b> = ~0,6 sn basılı tut. <b>Basılı tut</b> = parmağını tuttuğun sürece aktif. <b>Sıralı (<code># + tuş</code>)</b> = önce <code>#</code> tuşuna basıp bırak (sol üstte sarı <code>F</code> çıkar), hemen ardından ikinci tuşa bas.</p>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>Tuş</th><th>Basış</th><th>Görev</th><th>Açıklama</th></tr></thead>
+          <tbody>
+            <tr><td><span class="k">=</span></td><td>Kısa bas</td><td><b>ENH SPECTRUM</b></td><td>Canlı frekans spektrum analizörünü açar.</td></tr>
+            <tr><td><span class="k">=</span></td><td>Çift bas</td><td><b>REVERSE (REV)</b></td><td>Röle alış ve gönderme frekanslarını geçici yer değiştirir (tekrar çift basınca normale döner).</td></tr>
+            <tr><td><span class="k">=</span></td><td>Basılı tut</td><td><b>MONITOR</b></td><td>Susturucuyu geçici açar, çok zayıf sinyalleri dinletir.</td></tr>
+            <tr><td><span class="k">=</span> + Açma</td><td>Açarken tut</td><td><b>GİZLİ MENÜ</b></td><td>Telsizi <code>=</code> basılı tutarak açarsan <code>SYSTEM</code> altında <code>REGION</code>, <code>TX LOCK</code>, <code>PC INSTALL</code>, <code>BATT RESET</code> açılır.</td></tr>
+            <tr><td><span class="k">Sol Yan</span></td><td>Kısa bas</td><td><b>FENER</b></td><td>El feneri: Açık → Flaşör → Kapalı.</td></tr>
+            <tr><td><span class="k">Sol Yan</span></td><td>Uzun bas</td><td><b>YARDIM</b></td><td>Telsiz ekranında dahili kısayol özetini açar (<code>EXIT</code> ile çıkar).</td></tr>
+            <tr><td><span class="k">V/M</span></td><td>Kısa bas</td><td><b>VFO / KANAL</b></td><td>Serbest frekans (VFO) ile kayıtlı 358 kanal (MR) arasında geçer.</td></tr>
+            <tr><td><span class="k">A/B</span></td><td>Kısa bas</td><td><b>A / B SATIR</b></td><td>Üst (A) ve alt (B) satır arasında aktif satırı değiştirir.</td></tr>
+            <tr><td><span class="k">*</span></td><td>Uzun bas</td><td><b>TUŞ KİLİDİ</b></td><td>Tuş takımını kilitler / açar (kilitliyken fener ve PTT çalışır).</td></tr>
+            <tr><td><span class="k">#</span></td><td>Kısa bas</td><td><b>F MODU</b></td><td>Sonraki tuşun ikinci (sıralı) görevini aktif eder.</td></tr>
+            <tr><td><span class="k">#</span></td><td>Uzun bas</td><td><b>TARAMA (SCAN)</b></td><td>Kanal veya VFO taramasını başlatır / durdurur.</td></tr>
+            <tr><td><span class="k">#</span> → <span class="k">▲ / ▼</span></td><td>Sıralı</td><td><b>SQUELCH +/-</b></td><td>Susturucuyu 1 kademe artırır / azaltır ve kanala kaydeder.</td></tr>
+            <tr><td><span class="k">#</span> → <span class="k">A/B</span></td><td>Sıralı</td><td><b>REVERSE</b></td><td>Röle tersleme aç / kapa (alternatif kısayol).</td></tr>
+            <tr><td><span class="k">#</span> → <span class="k">V/M</span></td><td>Sıralı</td><td><b>CH TO VFO</b></td><td>Üzerinde bulunduğun kayıtlı kanalı VFO'ya kopyalar.</td></tr>
+            <tr><td><span class="k">#</span> → <span class="k">*</span></td><td>Sıralı</td><td><b>TON TARAMA</b></td><td>VFO modunda gelen sinyalin CTCSS/DCS tonunu otomatik bulur.</td></tr>
+            <tr><td><span class="k">1</span></td><td>Uzun / <code>#+1</code></td><td><b>STEP</b></td><td>Frekans adımını değiştirir (Türkiye standardı: <code>12.5K</code>).</td></tr>
+            <tr><td><span class="k">2</span></td><td>Uzun / <code>#+2</code></td><td><b>A / B</b></td><td>Aktif satırı değiştirir.</td></tr>
+            <tr><td><span class="k">3</span></td><td>Uzun / <code>#+3</code></td><td><b>VFO / MR</b></td><td>VFO / Kanal geçişi.</td></tr>
+            <tr><td><span class="k">4</span></td><td>Uzun / <code>#+4</code></td><td><b>FREQ COPY</b></td><td>Yakındaki başka bir telsizin frekans ve tonunu yakalar.</td></tr>
+            <tr><td><span class="k">5</span></td><td>Uzun / <code>#+5</code></td><td><b>SPECTRUM</b></td><td>Spektrum ekranını açar.</td></tr>
+            <tr><td><span class="k">6</span></td><td>Uzun / <code>#+6</code></td><td><b>TX POWER</b></td><td>Çıkış gücünü tek tuşla değiştirir (<code>5W → 2W → 1W → 500mW → 250mW → 125mW</code>).</td></tr>
+            <tr><td><span class="k">#</span> → <span class="k">7</span></td><td>Sıralı</td><td><b>VOX</b></td><td>Sesle mandal (VOX) aç / kapa.</td></tr>
+            <tr><td><span class="k">8</span></td><td>Uzun / <code>#+8</code></td><td><b>WATCH MODE</b></td><td><code>DUAL WATCH</code> / <code>SINGLE WATCH</code> / <code>SINGLE VFO</code> geçişi.</td></tr>
+            <tr><td><span class="k">9</span></td><td>Uzun / <code>#+9</code></td><td><b>MONITOR</b></td><td>Kalıcı MONITOR aç / kapa.</td></tr>
+            <tr><td><span class="k">0</span></td><td>Uzun / <code>#+0</code></td><td><b>FM RADIO</b></td><td>FM radyo uygulamasını açar.</td></tr>
+            <tr><td><span class="k">A/B, V/M, MENU</span></td><td>Uzun bas</td><td><b>ÖZEL ATAMA</b></td><td>Şu an boş; <code>MENU → SYSTEM → BUTTON MAP</code>'ten istediğin uygulamayı/görevi atayabilirsin.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MENU 1: CHANNEL -->
+    <section id="m-channel" class="sec">
+      <h2>4. Menü 1 — CHANNEL (Kanal Ayarları)</h2>
+      <p>Aktif kanalın (veya VFO'nun) frekans, ton, güç ve modülasyon ayarlarıdır. <b>ozan35</b> sürümünde kanal modunda yapılan <code>SHIFT</code>, <code>OFFSET</code>, <code>TX POWER</code>, <code>SQUELCH</code> ve <code>STEP</code> değişiklikleri o kanala otomatik kaydedilir.</p>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">FREQUENCY</span><span class="mi-o">18 – 1300 MHz</span></div><div class="mi-d">Aktif satırın alış (RX) frekansı. Tuş takımından doğrudan rakam girerek değiştirilebilir.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">CH NAME</span><span class="mi-o">En çok 12 karakter</span></div><div class="mi-d">Kayıtlı kanalın ekranda görünen adı (ör. <code>ALI DAGI</code>, <code>ERCIYES</code>). <code>#</code> harf/rakam kipi değiştirir.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">RX TONE</span><span class="mi-o">OFF / CTCSS / DCS</span></div><div class="mi-d">Alış tonu. Ayarlanırsa yalnızca o tonu gönderen istasyonlar hoparlörü açar.</div><div class="mi-r">Önerilen: Günlükte OFF (tüm çağrıları duymak için).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">TX TONE</span><span class="mi-o">OFF / CTCSS (67.0–254.1) / DCS</span></div><div class="mi-d">Gönderme tonu. Röleleri açmak için gerekli olan alt ses tonudur (ör. Erciyes &amp; Ali Dağı <code>88.5 Hz</code>).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">SHIFT</span><span class="mi-o">OFF | + | -</span></div><div class="mi-d">Gönderme frekansının alışa göre yönü. Simplekste <code>OFF</code>, Türkiye VHF/UHF rölelerinde <code>-</code> olur. <b>ozan35'te kanala otomatik kaydolur.</b></div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">OFFSET</span><span class="mi-o">0.000 – 99.999 MHz</span></div><div class="mi-d">Alış ile gönderme arasındaki fark. Türkiye standartları: VHF röle <code>0.600 MHz</code>, UHF röle <code>7.600 MHz</code>. <b>ozan35'te kanala otomatik kaydolur.</b></div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">TX POWER</span><span class="mi-o">5W | 2W | 1W | 500MW | 250MW | 125MW | OFF</span></div><div class="mi-d">Çıkış gücü. <code>OFF</code> seçilirse kanal <code>RX ONLY</code> (sadece dinleme) olur ve frekansın solunda üstü çizili kırmızı TX simgesi çıkar.</div><div class="mi-r">Önerilen: Amatör kanallar 5W (ihtiyaç yoksa 6 uzun basarak düşür), PMR446 kanalları 1W/500mW, APRS kanalları OFF.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BANDWIDTH</span><span class="mi-o">WIDE (25 kHz) | NARROW (12.5 kHz)</span></div><div class="mi-d">Kanal bant genişliği.</div><div class="mi-r">Önerilen: Amatör kanallarda WIDE, PMR446 kanallarında zorunlu olarak NARROW.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">MODULATION</span><span class="mi-o">AUTO | FM | AM | USB | APRS</span></div><div class="mi-d"><code>AUTO</code> seçiliyken 108–136 MHz hava bandında otomatik <code>AM</code>, diğer bantlarda <code>FM</code> çalışır.</div><div class="mi-r">Önerilen: Tüm kanallarda AUTO.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">STEP</span><span class="mi-o">2.5K | 5K | 6.25K | 10K | 12.5K | 20K | 25K | 50K | 100K</span></div><div class="mi-d">VFO'da ▲/▼ tuşuna basıldığında frekansın kaç kHz atlayacağını belirler.</div><div class="mi-r">Önerilen: Türkiye için 12.5K (358 kanalın tamamı 12.5K ayarlıdır).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">SQUELCH</span><span class="mi-o">0 – 9</span></div><div class="mi-d">Susturucu eşiği. <code>0</code> = tamamen açık (sürekli hışırtı), <code>9</code> = yalnızca çok güçlü sinyaller açar.</div><div class="mi-r">Önerilen: Günlükte 3 veya 4. Kısayol: # → ▲/▼.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">SCAN ADD</span><span class="mi-o">OFF | ON</span></div><div class="mi-d">Bu kanalın taramaya (<code>SCAN</code>) dahil edilip edilmeyeceğini belirler.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">CH SAVE / CH DELETE</span><span class="mi-o">Kanal 1 – 999</span></div><div class="mi-d">Aktif VFO'yu seçilen kanal numarasına kaydeder veya seçili kanalı siler (silme için ek onay ister).</div></div>
+    </section>
+
+    <!-- MENU 2: SCAN -->
+    <section id="m-scan" class="sec">
+      <h2>5. Menü 2 — SCAN (Tarama ve Bölgeler)</h2>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">A/B</span><span class="mi-o">A | B</span></div><div class="mi-d">Aktif satırı seçer (kısayol: <code>A/B</code> tuşu).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">MEMORY</span><span class="mi-o">VFO | CHANNELS</span></div><div class="mi-d">Serbest frekans (VFO) veya kayıtlı kanallar (MR) arasında geçer (kısayol: <code>V/M</code> tuşu).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">WATCH MODE</span><span class="mi-o">SINGLE VFO | SINGLE WATCH | DUAL WATCH</span></div><div class="mi-d"><code>DUAL WATCH</code> hem A hem B satırını sırayla dinler (üstte <code>DW</code> yazar). <code>SINGLE WATCH</code> iki satırı gösterir ama sadece aktif olanı dinler. <code>SINGLE VFO</code> tek satırı büyük gösterir.</div><div class="mi-r">Önerilen: DUAL WATCH (kısayol: 8 uzun bas).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">SCAN</span><span class="mi-o">Başlat / Durdur</span></div><div class="mi-d">Aktif bölgedeki kanalları veya VFO frekanslarını tarar (kısayol: <code>#</code> uzun bas).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">SCAN MODE</span><span class="mi-o">TIME | CARRIER | SEARCH</span></div><div class="mi-d"><code>TIME</code>: sinyal bulunca kısa süre bekleyip devam eder. <code>CARRIER</code>: konuşma bitince devam eder. <code>SEARCH</code>: sinyal bulduğu yerde durur.</div><div class="mi-r">Önerilen: CARRIER.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">TONE SCAN &amp; TSCAN SAVE</span><span class="mi-o">RX+TX | RX | TX</span></div><div class="mi-d">Gelen sinyalin CTCSS/DCS tonunu tarar ve bulunca <code>TSCAN SAVE</code> seçimine göre kaydeder.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">ZONE (Kaydırılabilir Bölge Listesi ★)</span><span class="mi-o">ALL + 13 Bölge</span></div><div class="mi-d"><b>ozan35 özelliği:</b> <code>MENU</code>'ya basınca ayrı bir <b>ZONES</b> liste ekranı açılır (<code>01 ALL</code>, <code>02 KAYSERI</code>, <code>03 YAKIN 200KM</code>, <code>04 SIMPLEKS</code>, <code>05 PMR446</code>, <code>06 1. BOLGE</code> ... <code>14 9. BOLGE</code>). Aktif bölgenin yanında <code>*</code> görünür; ▲/▼ ile gezip <code>MENU</code> ile seçtiğinde doğrudan ana ekrana döner.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">SKIP TIME</span><span class="mi-o">SESSION | 5 MIN | 10 MIN | 15 MIN</span></div><div class="mi-d">Tarama sırasında parazitli bir kanalı geçici atladığında (<code>TEMP SKIP</code>) ne kadar süre atlı kalacağını belirler.</div></div>
+    </section>
+
+    <!-- MENU 3: TRANSMIT -->
+    <section id="m-tx" class="sec">
+      <h2>6. Menü 3 — TRANSMIT (Gönderme Ayarları)</h2>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">TX TIMEOUT ★</span><span class="mi-o">OFF | 15S | 30S | ... | 90S | ... | 180S</span></div><div class="mi-d">Tek seferde en uzun mandal (TX) süresi; çantada yanlışlıkla mandal basılı kalırsa cihazı korur. <b>ozan35 özelliği:</b> Sürenin bitmesine <b>10 saniye kala</b> kırmızı LED yanıp söner ve ekranın altında kırmızı/sarı flaşlı <b><code>&lt;&lt; SON 10S &gt;&gt;</code></b> şeridi çıkar.</div><div class="mi-r">Önerilen: 90S.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BUSY LOCK</span><span class="mi-o">OFF | ON</span></div><div class="mi-d"><code>ON</code> iken kanalda başka biri konuşuyorsa mandal basılmasını engeller (<code>NO TX: BUSY</code>).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">ROGER</span><span class="mi-o">OFF | ON</span></div><div class="mi-d">Mandalı bıraktığında karşı tarafa "tamam" bip sesi gönderir.</div><div class="mi-r">Önerilen: Rölelerde OFF (genelde istenmez).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">TAIL ELIM &amp; RPT TAIL</span><span class="mi-o">OFF/ON • 0–1000 MS</span></div><div class="mi-d">Mandal sonundaki rahatsız edici "şşşt" kuyruk hışırtısını keser.</div><div class="mi-r">Önerilen: TAIL ELIM = ON, RPT TAIL = 500MS.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">PTT ID / SIDETONE / DTMF HOLD</span><span class="mi-o">OFF/BOT/EOT/BOTH • 3S–10S</span></div><div class="mi-d">Mandal başında/sonunda DTMF kimlik gönderimi, tuş sesi ve ekranda gelen DTMF kodunun kalma süresi.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">VOX / VOX LEVEL / VOX DELAY</span><span class="mi-o">OFF/ON • 1–9 • 500–2000 MS</span></div><div class="mi-d">Mandala basmadan sesle otomatik gönderme.</div><div class="mi-r">Önerilen: Günlükte VOX = OFF (rüzgârda yanlışlıkla TX açmaması için).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">MIC METER</span><span class="mi-o">OFF | ON</span></div><div class="mi-d">Konuşurken alt şeridin sağında canlı mikrofon ses seviye çubuğunu gösterir (yeşil/sarı/kırmızı).</div><div class="mi-r">Önerilen: ON.</div></div>
+    </section>
+
+    <!-- MENU 4: APPS -->
+    <section id="m-apps" class="sec">
+      <h2>7. Menü 4 — APPS (Kurulu 15 Uygulama)</h2>
+      <p><code>MENU → APPS</code> altında 5 yerleşik, 4 özel TA7OZY ve 6 hazır uygulama bulunur:</p>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>Uygulama</th><th>Tür</th><th>Ne İşe Yarar?</th></tr></thead>
+          <tbody>
+            <tr><td><b>APRS ★</b></td><td><span class="b tx">Özel (aprs_ozan4)</span></td><td>144.800 MHz'de konum (<code>TA7OZY-7</code>, yorum: <code>OZAN-UV5R-Mini</code>) ve mesaj gönderir. Telefon Bluetooth uygulamasından canlı GPS ve mesaj alır.</td></tr>
+            <tr><td><b>ENH SPECTRUM ★</b></td><td><span class="b tx">Özel (v0.7)</span></td><td>Gelişmiş canlı spektrum analizörü (kısayol: <code>=</code> kısa basış).</td></tr>
+            <tr><td><b>WATERFALL ★</b></td><td><span class="b tx">Özel (v1.6)</span></td><td>Zaman içinde akan şelale (waterfall) sinyal grafiği.</td></tr>
+            <tr><td><b>ANTEN TEST ★</b></td><td><span class="b tx">Özel (v1.1)</span></td><td>Farklı antenlerin alış sinyal gücünü (dBm) yan yana karşılaştırır.</td></tr>
+            <tr><td><b>CHANNELS</b></td><td><span class="b in">Hazır</span></td><td>358 kanalı ve 13 bölgeyi tam ekran liste olarak gezer.</td></tr>
+            <tr><td><b>SIGNAL METER</b></td><td><span class="b in">Hazır</span></td><td>Büyük S-metre ve dBm göstergesi (tilki avı / yön bulma için ideal).</td></tr>
+            <tr><td><b>FREQ COPY</b></td><td><span class="b in">Hazır</span></td><td>Yakındaki başka bir telsizin frekans ve tonunu anında yakalar (kısayol: <code>4</code> uzun bas).</td></tr>
+            <tr><td><b>HAM REF</b></td><td><span class="b in">Hazır</span></td><td>NATO fonetik alfabesi, Q kodları ve amatör bant referansı.</td></tr>
+            <tr><td><b>THEME</b></td><td><span class="b in">Hazır</span></td><td>Ekran renk temasını değiştirir.</td></tr>
+            <tr><td><b>LEVEL</b></td><td><span class="b in">Hazır</span></td><td>Ses / sinyal seviye ölçeri.</td></tr>
+            <tr><td><b>FM RADIO</b></td><td><span class="b rx">Yerleşik</span></td><td>87.5–108 MHz FM yayın radyosu (kısayol: <code>0</code> uzun bas).</td></tr>
+            <tr><td><b>WEATHER</b></td><td><span class="b rx">Yerleşik</span></td><td>NOAA hava durumu kanalları (ABD/Kanada için).</td></tr>
+            <tr><td><b>HEARD</b></td><td><span class="b rx">Yerleşik</span></td><td>Telsiz açıldığından beri en son hangi kanal/frekansta ne kadar süre konuşma duyulduğunu listeler.</td></tr>
+            <tr><td><b>SYSTEM INFO</b></td><td><span class="b rx">Yerleşik</span></td><td>İşlemci, flash bellek, pil voltajı ve sistem donanım bilgileri.</td></tr>
+            <tr><td><b>TASK MANAGER</b></td><td><span class="b rx">Yerleşik</span></td><td>Çalışan arka plan görevleri ve bellek kullanımı.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MENU 5: SYSTEM -->
+    <section id="m-sys" class="sec">
+      <h2>8. Menü 5 — SYSTEM (Sistem Ayarları ve Gizli Menü)</h2>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">VOLUME &amp; MIC GAIN</span><span class="mi-o">0–15 • -15 .. +15</span></div><div class="mi-d">Hoparlör ses seviyesi ve mikrofon kazancı.</div><div class="mi-r">Ayarlı: MIC GAIN = +8 (temiz, güçlü modülasyon).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BEEP</span><span class="mi-o">OFF | ON</span></div><div class="mi-d">Tuşlara basıldığında bip sesi çıkarır.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BACKLIGHT ★</span><span class="mi-o">5S | 10S | 15S | 20S | 30S | 60S | ALWAYS</span></div><div class="mi-d"><b>ozan35 özelliği:</b> Ekran ışığının maksimum parlaklıkta (<code>BRIGHT MAX</code>) ne kadar süre kalacağını belirler. Süre dolunca ekran otomatik olarak <code>BRIGHT MIN</code> seviyesine yumuşakça kısılır.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BRIGHT MAX ★</span><span class="mi-o">50% | 60% | 70% | 80% | 90% | 100%</span></div><div class="mi-d">Tuşa bastığında, menüye girdiğinde, çağrı geldiğinde veya mandala bastığında ekranın çıkacağı maksimum parlaklık.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BRIGHT MIN ★</span><span class="mi-o">0% (Kapalı) | 5% | 10% | 15% | 20% | 30%</span></div><div class="mi-d"><code>BACKLIGHT</code> süresi dolduğunda ekranın düşeceği bekleme parlaklığı. <code>0%</code> seçersen ışık tamamen söner, <code>5%–15%</code> seçersen karanlıkta hafif loş kalır.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">SHOW A AS / SHOW B AS</span><span class="mi-o">NAME | FREQ | NUMBER</span></div><div class="mi-d">A ve B satırlarında büyük yazının kanal adı, frekans ya da kanal numarası olmasını seçer.</div><div class="mi-r">Önerilen: FREQ (üstte kanal adı, ortada büyük frekans).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BATTERY ★</span><span class="mi-o">ICON | PERCENT | VOLTS | ICON+V</span></div><div class="mi-d"><b>ozan35 özelliği:</b> <code>ICON+V</code> seçiliyken ana ekranda büyük <b>voltaj (ör. 8.1V) + 4 bölmeli pil bar ikonu</b> birlikte görünür, kapatıp açınca kalıcıdır. Şarj olurken pil barında soldan sağa yürüyen ışık animasyonu çalışır. <i>(Ölçüm hassasiyeti: günlük takip için ±0.1–0.2V.)</i></div><div class="mi-r">Önerilen: ICON+V.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BAT SAVE &amp; SLEEP</span><span class="mi-o">OFF / 1:1 / 1:2 / 1:4 • OFF .. 2 HOURS</span></div><div class="mi-d">Pil tasarrufu (alıcıyı aralıklı uyutur) ve hareketsizlik uyku süresi.</div><div class="mi-r">Önerilen: BAT SAVE = 1:4, SLEEP = 1 HOUR.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">AM FIX</span><span class="mi-o">OFF | ON</span></div><div class="mi-d">Hava bandı (AM) dinlerken ses patlamasını giderir ve netleştirir.</div><div class="mi-r">Önerilen: ON.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BLUETOOTH</span><span class="mi-o">OFF | ON</span></div><div class="mi-d">Telefon/tablet uygulaması (<code>TA7OZY</code>) ve APRS konum/mesaj bağlantısı için Bluetooth'u açar/kapatır.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">MENU EXIT / RADIO NAME / HOME APP</span><span class="mi-o">5S–60S • Metin • Uygulama</span></div><div class="mi-d">Menüden otomatik çıkış süresi (<code>10S</code>), telsizin adı (<code>TA7OZY</code>) ve açılışta otomatik açılacak uygulama (<code>NONE</code>).</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BUTTON MAP</span><span class="mi-o">= PRESS / DOUBLE / HOLD • LAMP • A/B / V/M / MENU HOLD</span></div><div class="mi-d">Kısayol tuşlarına istediğin görev veya uygulamayı atayabileceğin alt menüdür.</div></div>
+
+      <h3>Gizli Sistem Menüsü (Telsizi <code>=</code> tuşuna basılı tutarak aç!)</h3>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">REGION</span><span class="mi-o">ITU | US | EU/UK | AU</span></div><div class="mi-d">Bölgesel bant planı. Türkiye için <b><code>EU/UK</code></b> seçili olmalıdır.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">TX LOCK</span><span class="mi-o">LOCKED | HAM | PMR446 | HAM+PMR446 | UNLOCKED</span></div><div class="mi-d">Hangi bantlarda gönderme yapılabileceğini belirler. <b><code>HAM+PMR446</code></b> seçiliyken amatör bantlar (144–146, 430–440 MHz) ve 16 PMR446 kanalı (düşük güç + NARROW) açık, hava bandı ve diğer bantlar kilitli olur.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">PC INSTALL &amp; BATT RESET</span><span class="mi-o">OFF/APPS/ALL • Sıfırla</span></div><div class="mi-d">PC güncelleme onayı ayarı ve yeni batarya takıldığında öğrenilen tam voltajı sıfırlama seçeneği.</div></div>
+    </section>
+
+    <!-- MENU 6: ABOUT -->
+    <section id="m-about" class="sec">
+      <h2>9. Menü 6 — ABOUT (Hakkında &amp; Kurtarma)</h2>
+      <p><code>MENU → ABOUT</code> ekranında yüklü sistem sürümü (<code>v1.0.26-ozan35</code>) ve cihaz bilgileri görünür:</p>
+      <ul>
+        <li><b><code>1</code> tuşu:</b> Doğrudan <code>SYSTEM INFO</code> donanım bilgisi ekranını açar.</li>
+        <li><b><code>*</code> tuşu:</b> Acil USB kurtarma moduna (<code>RESCUE</code>) yeniden başlatır — sadece bilgisayar yazılım yükleme kurtarması gerektiğinde kullanılır.</li>
+      </ul>
+    </section>
+
+    <!-- BANTLAR & KANALLAR -->
+    <section id="bantlar" class="sec">
+      <h2>10. PMR446, Hava Bandı ve 358 Kanal Özeti</h2>
+      <h3>PMR446 Kullanımı (İzci / Kamp Koordinasyonu)</h3>
+      <ul>
+        <li><code>MENU → SCAN → ZONE → PMR446</code> seçerek 16 PMR kanalına (<code>446.00625 – 446.19375 MHz</code>) geçebilirsin.</li>
+        <li>Tüm PMR kanalları <code>1W</code> (düşük güç) ve <code>NARROW</code> (12.5 kHz) olarak ayarlıdır. Gönderme yapabilmek için gizli menüden <code>TX LOCK = HAM+PMR446</code> seçili olmalıdır.</li>
+      </ul>
+      <h3>Hava Bandı Dinleme (108–136 MHz AM)</h3>
+      <ul>
+        <li><code>V/M</code> ile VFO'ya geçip frekansı yaz (ör. <code>118.100</code>, <code>121.500</code>). <code>MODULATION = AUTO</code> olduğu için otomatik <code>AM</code>'ye geçer ve <code>AM FIX</code> sesi netleştirir. Hava bandında gönderme kapalıdır.</li>
+      </ul>
+      <h3>13 Bölge (358 Kanal — Tümü STEP 12.5K)</h3>
+      <p><b>KAYSERI (10)</b> • <b>YAKIN 200KM (45)</b> • <b>SIMPLEKS (18)</b> • <b>PMR446 (16)</b> • <b>1. BÖLGE (28)</b> • <b>2. BÖLGE (88)</b> • <b>3. BÖLGE (39)</b> • <b>4. BÖLGE (34)</b> • <b>5. BÖLGE (35)</b> • <b>6. BÖLGE (28)</b> • <b>7. BÖLGE (32)</b> • <b>8. BÖLGE (26)</b> • <b>9. BÖLGE (6)</b></p>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>No</th><th>Kanal Adı</th><th>Alış (MHz)</th><th>Gönderme (MHz)</th><th>Shift</th><th>TX Ton</th><th>Güç</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><b>ERCIYES</b></td><td>145.70000</td><td>145.10000</td><td>- 0.6</td><td>88.5</td><td>5W</td></tr>
+            <tr><td>2</td><td><b>ALI DAGI</b></td><td>439.40000</td><td>431.80000</td><td>- 7.6</td><td>88.5</td><td>5W</td></tr>
+            <tr><td>3</td><td><b>KARAGOL</b></td><td>433.42500</td><td>433.42500</td><td>OFF</td><td>77.0</td><td>5W</td></tr>
+            <tr><td>4</td><td><b>APRS KAYSERI</b></td><td>144.80000</td><td>—</td><td>RX ONLY</td><td>OFF</td><td>RX ONLY</td></tr>
+            <tr><td>5</td><td><b>LORA APRS</b></td><td>433.77500</td><td>—</td><td>RX ONLY</td><td>OFF</td><td>RX ONLY</td></tr>
+            <tr><td>6</td><td><b>VHF ULUSAL</b></td><td>145.50000</td><td>145.50000</td><td>OFF</td><td>OFF</td><td>5W</td></tr>
+            <tr><td>7</td><td><b>UHF ULUSAL</b></td><td>433.50000</td><td>433.50000</td><td>OFF</td><td>OFF</td><td>5W</td></tr>
+            <tr><td>8</td><td><b>KAYS AKRAD</b></td><td>439.16250</td><td>431.56250</td><td>- 7.6</td><td>131.8</td><td>5W</td></tr>
+            <tr><td>9</td><td><b>HIDIRELLEZ</b></td><td>145.70000</td><td>145.10000</td><td>- 0.6</td><td>77.0</td><td>5W</td></tr>
+            <tr><td>10</td><td><b>DEVELI</b></td><td>145.65000</td><td>145.05000</td><td>- 0.6</td><td>88.5</td><td>5W</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TELEFON & TABLET -->
+    <section id="telefon" class="sec">
+      <h2>11. Telefon &amp; Samsung Tablet Kullanımı</h2>
+      <h3>A) Canlı Telsiz Kumanda &amp; APRS Uygulaması</h3>
+      <ol>
+        <li>Android telefonunda veya Samsung tabletinde <b>Google Chrome</b> ile <b>https://osmanozan038-art.github.io/konum/telsiz.html</b> adresini aç.</li>
+        <li>Üstteki yeşil <b>Kur</b> düğmesine basarak (veya Chrome <code>⋮ → Ana ekrana ekle → Uygulamayı yükle</code>) tek başına <b>TA7OZY</b> ikonu olarak kur.</li>
+        <li>Telsizde Bluetooth açıkken (USB kablo takılı değilken) <b>BT Bağlan</b> düğmesine dokun: canlı 128×128 (4× netleştirilmiş) ekran, tüm tuşlar, <b>Ayarlar</b> (oku/kaydet), <b>APRS</b> (GPS konum + mesaj) ve <b>Kılavuz</b> cebinde.</li>
+      </ol>
+      <h3>B) Bu Kitapçığı Telefon ve Tablete Ekleme</h3>
+      <ul>
+        <li><b>Çevrimiçi + Çevrimdışı (En Kolay):</b> Bu dosyayı (<code>kitapcik.html</code>) GitHub'a yüklediğinde <b>https://osmanozan038-art.github.io/konum/kitapcik.html</b> adresinden hem telefonunda hem Samsung tabletinde açıp <code>⋮ → Ana ekrana ekle</code> ile kitapçık ikonu yapabilirsin.</li>
+        <li><b>Tamamen Çevrimdışı Dosya:</b> <code>TA7OZY_Telsiz_Kullanim_Kitapcigi.html</code> dosyasını USB veya WhatsApp/Drive ile telefonuna/tabletine atıp Chrome ile internetsiz de açabilirsin; istersen üstteki <b>PDF / Yazdır</b> düğmesiyle doğrudan PDF kitap olarak kaydedebilirsin.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <b>TA7OZY Telsiz — Eksiksiz Kullanım Kitapçığı</b><br>
+      Yazar &amp; Programcı: <b>Osman OZAN (TA7OZY)</b> • Kayseri • Sürüm: <code>v1.0.26-ozan35</code> • 73!
+    </footer>
+  </main>
+</div>
+
+<script>
+const ara = document.getElementById('ara');
+const items = [...document.querySelectorAll('.menu-item, tbody tr')];
+ara.addEventListener('input', () => {
+  const q = ara.value.trim().toLocaleLowerCase('tr');
+  for (const el of items) {
+    if (!q) { el.classList.remove('hidden'); continue; }
+    el.classList.toggle('hidden', !el.textContent.toLocaleLowerCase('tr').includes(q));
+  }
+});
+document.getElementById('temaBtn').onclick = () => document.body.classList.toggle('light');
+</script>
+</body>
+</html>
