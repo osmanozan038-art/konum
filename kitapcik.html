@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b101b">
+<link rel="manifest" href="kitapcik.webmanifest">
+<link rel="icon" type="image/png" href="kitapcik-icon-192.png">
+<link rel="apple-touch-icon" href="kitapcik-icon-192.png">
 <title>TA7OZY Telsiz — Eksiksiz Kullanım Kitapçığı</title>
 <style>
   :root {
@@ -192,6 +195,7 @@
   <main>
     <div class="toolbar">
       <input id="ara" type="search" placeholder="Kitapçıkta ara (ör. squelch, bright, reverse, pmr, aprs, zone, 12.5)...">
+      <button id="kurBtn" class="tbtn" style="display:none;background:#16a34a;color:#fff;border-color:#22c55e">Uygulamayı Kur</button>
       <button id="temaBtn" class="tbtn">Gündüz / Gece</button>
       <button onclick="window.print()" class="tbtn pri">PDF / Yazdır</button>
     </div>
@@ -491,6 +495,12 @@ ara.addEventListener('input', () => {
   }
 });
 document.getElementById('temaBtn').onclick = () => document.body.classList.toggle('light');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let deferredPrompt = null;
+const kurBtn = document.getElementById('kurBtn');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; kurBtn.style.display = 'inline-block'; });
+kurBtn.onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); const r = await deferredPrompt.userChoice; if (r.outcome === 'accepted') kurBtn.style.display = 'none'; deferredPrompt = null; };
+window.addEventListener('appinstalled', () => { kurBtn.style.display = 'none'; });
 </script>
 </body>
 </html>
