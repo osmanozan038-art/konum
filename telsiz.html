@@ -280,8 +280,8 @@
     width: 100%;
     height: 100%;
     display: none;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
+    image-rendering: auto;
+    filter: contrast(1.06) saturate(1.12);
   }
   .lcd-inner.pix #lcd { display: block; }
   .lcd-inner.pix .hd-lcd { display: none; }
@@ -571,7 +571,7 @@
             </div>
             <div id="hdRaw" class="hd-raw"></div>
           </div>
-          <canvas id="lcd" width="128" height="128"></canvas>
+          <canvas id="lcd" width="512" height="512"></canvas>
         </div>
       </div>
 
@@ -758,13 +758,40 @@ class Picture {
     return this.pal[t.p[t.b[(y & 7) * 2 + (x >> 2 & 1)] >> (x & 3) * 2 & 3]] || 0;
   }
   draw(canvas) {
-    const g = canvas.getContext('2d'), img = g.createImageData(128, 128);
-    for (let y = 0, o = 0; y < 128; y++) for (let x = 0; x < 128; x++, o += 4) {
-      const v = this.pixel(x, y);
-      img.data[o] = (v >> 11) * 255 / 31;
-      img.data[o + 1] = (v >> 5 & 63) * 255 / 63;
-      img.data[o + 2] = (v & 31) * 255 / 31;
-      img.data[o + 3] = 255;
+    // 128x128 -> 256x256 -> 512x512 Scale2x (AdvMAME2x) akilli kenar yumusatma:
+    // harf/rakam kose merdivenlerini giderir, cizgileri bulaniklastirmadan keskin tutar.
+    const raw = new Uint16Array(128 * 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) raw[y * 128 + x] = this.pixel(x, y);
+    const up2 = (src, w, h) => {
+      const dst = new Uint16Array(w * 2 * h * 2), w2 = w * 2;
+      for (let y = 0; y < h; y++) {
+        const ym = y ? y - 1 : 0, yp = y + 1 < h ? y + 1 : h - 1;
+        for (let x = 0; x < w; x++) {
+          const xm = x ? x - 1 : 0, xp = x + 1 < w ? x + 1 : w - 1;
+          const P = src[y * w + x], A = src[ym * w + x], B = src[y * w + xp], C = src[y * w + xm], D = src[yp * w + x];
+          let e0 = P, e1 = P, e2 = P, e3 = P;
+          if (C !== B && A !== D) {
+            if (C === A) e0 = A;
+            if (A === B) e1 = B;
+            if (D === C) e2 = C;
+            if (B === D) e3 = D;
+          }
+          const o = (y * 2) * w2 + x * 2;
+          dst[o] = e0; dst[o + 1] = e1; dst[o + w2] = e2; dst[o + w2 + 1] = e3;
+        }
+      }
+      return dst;
+    };
+    const s2 = up2(raw, 128, 128);
+    const s4 = up2(s2, 256, 256);
+    if (canvas.width !== 512) canvas.width = canvas.height = 512;
+    const g = canvas.getContext('2d'), img = g.createImageData(512, 512), d = img.data;
+    for (let i = 0, o = 0; i < s4.length; i++, o += 4) {
+      const v = s4[i];
+      d[o]     = ((v >> 11) * 255 + 15) / 31 | 0;
+      d[o + 1] = (((v >> 5) & 63) * 255 + 31) / 63 | 0;
+      d[o + 2] = ((v & 31) * 255 + 15) / 31 | 0;
+      d[o + 3] = 255;
     }
     g.putImageData(img, 0, 0);
   }
@@ -982,7 +1009,7 @@ $('btBtn').onclick = async () => {
 $('usbBtn').onclick = async () => {
   try { await connectUSB(); } catch (e) { status('Kablo hata: ' + e.message); }
 };
-if ('serial' in navigator) $('usbBtn').style.display = 'inline-block';
+if ('serial' in navigator && !/Android/i.test(navigator.userAgent)) $('usbBtn').style.display = 'inline-block';
 
 // ---- Tus takimi (fare + dokunmatik + titresim)
 document.querySelectorAll('[data-k]').forEach(btn => {
