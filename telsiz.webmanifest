@@ -4,7 +4,7 @@
   "short_name": "TA7OZY Telsiz",
   "description": "TA7OZY Baofeng UV-5R Mini canlı kumanda, Bluetooth ayarlar, APRS ve kılavuz",
   "start_url": "/konum/telsiz.html",
-  "scope": "/konum/",
+  "scope": "/konum/telsiz.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#090b0f",
