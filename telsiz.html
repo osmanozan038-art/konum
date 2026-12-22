@@ -530,6 +530,23 @@
   .sc-tbl td:first-child { font-family: ui-monospace, Consolas, monospace; font-weight: 800; color: #fff; white-space: nowrap; }
   .sc-tbl td:nth-child(2) { color: var(--warn); font-weight: 700; white-space: nowrap; }
   .sc-tbl td:nth-child(3) { color: #d5dce8; }
+  /* Uydu Radar & Otomatik Doppler */
+  .sat-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+  .sat-big { font-family: ui-monospace, Consolas, monospace; font-size:26px; font-weight:900; color:#ffc800; letter-spacing:1px; text-align:center; }
+  .sat-big.live { color:#00dc50; }
+  .sat-stat { text-align:center; min-width:74px; }
+  .sat-stat b { display:block; font-size:17px; color:#fff; font-family: ui-monospace, Consolas, monospace; }
+  .sat-stat span { font-size:11px; color:#9499a3; }
+  .sat-radar-wrap { display:flex; justify-content:center; margin:4px 0 8px; }
+  #satRadar { width:246px; height:246px; border-radius:50%; background:#070a10; border:1px solid #2b3242; }
+  .sat-freq-card { background:#0c111b; border:1px solid #263046; border-radius:9px; padding:9px 11px; margin:6px 0; }
+  .sat-freq-row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .sat-freq-val { font-family: ui-monospace, Consolas, monospace; font-size:20px; font-weight:900; color:#ff8c1a; }
+  .sat-freq-val.up { font-size:16px; color:#c878ff; }
+  .sat-dop { font-family: ui-monospace, Consolas, monospace; font-size:12px; font-weight:800; color:#78c8ff; }
+  .sat-pass-list { font-size:12px; color:#cfd8e8; line-height:1.5; }
+  .sat-row2 { display:flex; gap:6px; margin:6px 0; }
+  .sat-row2 > * { flex:1; margin:0; }
 </style>
 </head>
 <body>
@@ -541,6 +558,7 @@
   <button id="lcdMode" class="tb-btn" style="color:var(--warn)" title="HD / Piksel geçişi">HD</button>
   <button id="openAyar" class="tb-btn">Ayarlar</button>
   <button id="openAprs" class="tb-btn">APRS</button>
+  <button id="openSat" class="tb-btn" style="color:#ff9a2e">Uydu</button>
   <button id="openKilavuz" class="tb-btn">Kılavuz</button>
 </div>
 
@@ -750,6 +768,69 @@
   </div>
 </div>
 
+<!-- ========== CEKMECE 4: UYDU RADAR & BT OTO-DOPPLER ========== -->
+<div id="sh-sat" class="sheet-back">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <span>TA7OZY Uydu Radarı &amp; BT Doppler</span>
+      <button class="sheet-close" data-close>Kapat</button>
+    </div>
+    <div class="sheet-body">
+      <div class="sat-row2">
+        <select id="satSel"></select>
+        <button id="satTleBtn" class="btn alt" style="flex:0 0 auto;width:auto;padding:8px 11px;font-size:12.5px">TLE Güncelle</button>
+      </div>
+      <div class="box" style="padding:10px">
+        <div class="sat-top">
+          <div class="sat-stat"><b id="satAz">---°</b><span>Yön (Azimut)</span></div>
+          <div>
+            <div id="satTimer" class="sat-big">--:--:--</div>
+            <div id="satState" class="note" style="text-align:center;margin:0">Hesaplanıyor...</div>
+          </div>
+          <div class="sat-stat"><b id="satEl">---°</b><span>Yükseliş (El)</span></div>
+        </div>
+        <div class="sat-radar-wrap">
+          <canvas id="satRadar" width="492" height="492"></canvas>
+        </div>
+        <div class="sat-top" style="margin:0;font-size:12px;color:#cfd8e8">
+          <span>Yükseklik: <b id="satAlt" style="color:#fff">--- km</b></span>
+          <span>Mesafe: <b id="satDist" style="color:#fff">--- km</b></span>
+        </div>
+      </div>
+
+      <div class="sat-freq-card">
+        <div class="sat-freq-row">
+          <span style="font-size:12px;color:#9499a3">RX İniş (Canlı Doppler)</span>
+          <span id="satDop" class="sat-dop">+0.0 kHz</span>
+        </div>
+        <div class="sat-freq-row" style="margin-top:2px">
+          <span id="satRxFreq" class="sat-freq-val">437.8000 MHz</span>
+          <span id="satMode" style="font-size:11.5px;color:#78c8ff;font-weight:700">FM</span>
+        </div>
+        <div id="satUpRow" class="sat-freq-row" style="margin-top:6px;padding-top:6px;border-top:1px solid #1e2738">
+          <span style="font-size:12px;color:#9499a3">UP Çıkış (Bilgi)</span>
+          <span id="satUpFreq" class="sat-freq-val up">145.9900 MHz T67.0</span>
+        </div>
+      </div>
+
+      <div class="sat-row2">
+        <button id="satBtBtn" class="btn" disabled>BT Oto-Doppler Başlat (RX)</button>
+        <button id="satTuneOnce" class="btn alt" style="flex:0 0 auto;width:auto;padding:10px 12px" disabled>1 Kez Ayarla</button>
+      </div>
+      <div class="sat-row2">
+        <button id="satCompBtn" class="btn alt" style="font-size:12.5px;padding:8px">Pusula: Kapalı</button>
+        <button id="satGpsBtn" class="btn alt" style="font-size:12.5px;padding:8px">GPS Konum (KM78SR)</button>
+      </div>
+      <div id="satLog" class="note" style="margin:6px 2px">Konum: Kayseri (38.7017, 35.5567). BT bağlanınca telsiz frekansı otomatik takip edilir (sadece dinleme).</div>
+
+      <div class="box" style="margin-top:8px">
+        <h3>Sıradaki Geçişler (24 Saat — Kayseri)</h3>
+        <div id="satPasses" class="sat-pass-list">Hesaplanıyor...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
 const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
@@ -762,6 +843,7 @@ function openSheet(id) { $(id).classList.add('open'); }
 function closeSheets() { document.querySelectorAll('.sheet-back').forEach(x => x.classList.remove('open')); }
 $('openAyar').onclick = () => openSheet('sh-ayar');
 $('openAprs').onclick = () => openSheet('sh-aprs');
+$('openSat').onclick = () => { openSheet('sh-sat'); satOpen(); };
 $('openKilavuz').onclick = () => openSheet('sh-kilavuz');
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 document.querySelectorAll('.sheet-back').forEach(b => b.onclick = e => { if (e.target === b) closeSheets(); });
@@ -1016,7 +1098,7 @@ async function connectUSB() {
 async function onConnect(label) {
   $('btBtn').textContent = label;
   $('btBtn').classList.add('on');
-  for (const id of ['okuBtn','gpsBtn','elleBtn','msgBtn','posBtn']) $(id).disabled = false;
+  for (const id of ['okuBtn','gpsBtn','elleBtn','msgBtn','posBtn','satBtBtn','satTuneOnce']) $(id).disabled = false;
   updateDirtyBtn();
   status('Bağlandı: ' + label + ' — birebir canlı ekran açılıyor...');
   if (hdTimer) { clearInterval(hdTimer); hdTimer = null; }
@@ -1039,7 +1121,8 @@ function onDisconnect(msg) {
   setPixMode(false);
   $('btBtn').textContent = 'BT Bağlan';
   $('btBtn').classList.remove('on');
-  for (const id of ['okuBtn','gpsBtn','elleBtn','msgBtn','posBtn']) $(id).disabled = true;
+  for (const id of ['okuBtn','gpsBtn','elleBtn','msgBtn','posBtn','satBtBtn','satTuneOnce']) $(id).disabled = true;
+  if (typeof satStopBt === 'function') satStopBt();
   updateDirtyBtn();
   status(msg);
 }
@@ -1307,6 +1390,358 @@ $('kurBtn').onclick = async () => {
   deferredPrompt = null;
 };
 window.addEventListener('appinstalled', () => { $('kurBtn').style.display = 'none'; });
+
+// =========================================================================
+// TA7OZY UYDU RADARI + GERCEK YORUNGE (TLE) + BLUETOOTH OTOMATIK DOPPLER
+// =========================================================================
+const SAT_LIST = [
+  { id:'iss_fm',   norad:25544, name:'ISS FM (Cross-Band)', down:437.8000, up:145.9900, tone:'67.0',  mode:'FM' },
+  { id:'iss_sstv', norad:25544, name:'ISS SSTV / Ses',      down:145.8000, up:0,        tone:'',      mode:'FM' },
+  { id:'iss_aprs', norad:25544, name:'ISS APRS Paket',      down:145.8250, up:0,        tone:'',      mode:'FM' },
+  { id:'so50',     norad:27607, name:'SO-50 (FM Uydu)',     down:436.7950, up:145.8500, tone:'67.0',  mode:'FM' },
+  { id:'ao91',     norad:43017, name:'AO-91 (Fox-1B)',      down:145.9600, up:435.2500, tone:'67.0',  mode:'FM' },
+  { id:'po101',    norad:43678, name:'PO-101 (Diwata-2)',   down:145.9000, up:437.5000, tone:'141.3', mode:'FM' },
+  { id:'ao123',    norad:59112, name:'AO-123 (ASRTU-1)',    down:435.4000, up:145.8500, tone:'67.0',  mode:'FM' },
+  { id:'tevel1',   norad:50988, name:'TEVEL-1 (FM)',        down:436.4000, up:145.9700, tone:'',      mode:'FM' },
+  { id:'noaa19',   norad:33591, name:'NOAA-19 (APT Hava)',  down:137.1000, up:0,        tone:'',      mode:'FM W' }
+];
+
+// Yedek TLE'ler (cevrimdisi ilk acilis icin; "TLE Guncelle" ile CelesTrak'ten aninda yenilenir)
+const DEFAULT_TLES = {
+  25544: ['1 25544U 98067A   26356.20000000  .00016717  00000-0  29500-3 0  9991','2 25544  51.6416 210.4500 0004500 120.3000 239.8000 15.49815000480001'],
+  27607: ['1 27607U 02058C   26356.20000000  .00000450  00000-0  65000-4 0  9992','2 27607  64.5560 140.2000 0065000  90.1000 270.4000 14.76320000250001'],
+  43017: ['1 43017U 17073E   26356.20000000  .00002000  00000-0  19000-3 0  9993','2 43017  97.6800  85.1000 0240000 180.0000 180.0000 14.84000000310001'],
+  43678: ['1 43678U 18084H   26356.20000000  .00001500  00000-0  12000-3 0  9994','2 43678  97.8100  45.5000 0014000 100.0000 260.0000 14.89000000290001'],
+  59112: ['1 59112U 24043B   26356.20000000  .00005000  00000-0  25000-3 0  9995','2 59112  97.4500 110.0000 0012000  70.0000 290.0000 15.19000000100001'],
+  50988: ['1 50988U 22002G   26356.20000000  .00006000  00000-0  28000-3 0  9996','2 50988  97.4800 130.0000 0011000  80.0000 280.0000 15.15000000160001'],
+  33591: ['1 33591U 09005A   26356.20000000  .00000120  00000-0  89000-4 0  9997','2 33591  99.1000 315.4000 0013500 115.0000 245.1000 14.12500000900001']
+};
+
+let satTles = (() => {
+  try { const s = JSON.parse(localStorage.getItem('ta7ozy_tles_v1') || 'null'); if (s && s.data) return s.data; } catch {}
+  return { ...DEFAULT_TLES };
+})();
+let satObs = (() => {
+  try { const s = JSON.parse(localStorage.getItem('ta7ozy_qth_v1') || 'null'); if (s && s.lat) return s; } catch {}
+  return { lat: 38.70167, lon: 35.55667, alt: 1.05 }; // Kayseri KM78SR
+})();
+let satTimerId = null, satBtAuto = false, satLastSentHz = 0, satVfoReady = false, satHeading = null, satCompOn = false;
+let satCurTrack = [], satNextPasses = [];
+
+// Uydu seciciyi doldur
+SAT_LIST.forEach((s, i) => {
+  const o = document.createElement('option');
+  o.value = String(i);
+  o.textContent = `${s.name} (${s.down.toFixed(3)})`;
+  $('satSel').appendChild(o);
+});
+
+// TLE ayrıştırma ve J2 Keplerian yorunge propagasyonu
+function parseTle(l1, l2) {
+  const yr2 = +l1.slice(18, 20), yr = yr2 < 57 ? 2000 + yr2 : 1900 + yr2;
+  const doy = parseFloat(l1.slice(20, 32));
+  const epochMs = Date.UTC(yr, 0, 1) + (doy - 1) * 86400000;
+  const inc = parseFloat(l2.slice(8, 16)) * Math.PI / 180;
+  const raan = parseFloat(l2.slice(17, 25)) * Math.PI / 180;
+  const ecc = parseFloat('0.' + l2.slice(26, 33).trim());
+  const argp = parseFloat(l2.slice(34, 42)) * Math.PI / 180;
+  const M0 = parseFloat(l2.slice(43, 51)) * Math.PI / 180;
+  const nRev = parseFloat(l2.slice(52, 63));
+  const nRad = nRev * 2 * Math.PI / 86400; // rad/s
+  const mu = 398600.4418;
+  const a = Math.pow(mu / (nRad * nRad), 1 / 3);
+  return { epochMs, inc, raan, ecc, argp, M0, nRad, a };
+}
+
+function gmstRad(ms) {
+  const jd = ms / 86400000 + 2440587.5;
+  const T = (jd - 2451545.0) / 36525.0;
+  let deg = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000;
+  deg = ((deg % 360) + 360) % 360;
+  return deg * Math.PI / 180;
+}
+
+function satStateAt(tle, ms) {
+  const dt = (ms - tle.epochMs) / 1000;
+  const Re = 6378.137, J2 = 1.08262668e-3;
+  const p = tle.a * (1 - tle.ecc * tle.ecc);
+  const cosI = Math.cos(tle.inc), sinI = Math.sin(tle.inc);
+  const kJ2 = 1.5 * J2 * tle.nRad * (Re * Re) / (p * p);
+  const raan = tle.raan - kJ2 * cosI * dt;
+  const argp = tle.argp + kJ2 * (2 - 2.5 * sinI * sinI) * dt;
+  const M = (tle.M0 + tle.nRad * dt) % (2 * Math.PI);
+  let E = M;
+  for (let i = 0; i < 6; i++) E -= (E - tle.ecc * Math.sin(E) - M) / (1 - tle.ecc * Math.cos(E));
+  const sinE = Math.sin(E), cosE = Math.cos(E);
+  const r = tle.a * (1 - tle.ecc * cosE);
+  const nu = Math.atan2(Math.sqrt(1 - tle.ecc * tle.ecc) * sinE, cosE - tle.ecc);
+  const u = argp + nu;
+  const cosO = Math.cos(raan), sinO = Math.sin(raan), cosU = Math.cos(u), sinU = Math.sin(u);
+  const xEci = r * (cosO * cosU - sinO * sinU * cosI);
+  const yEci = r * (sinO * cosU + cosO * sinU * cosI);
+  const zEci = r * (sinU * sinI);
+
+  const g = gmstRad(ms), cg = Math.cos(g), sg = Math.sin(g);
+  const x = cg * xEci + sg * yEci, y = -sg * xEci + cg * yEci, z = zEci;
+
+  const lat = satObs.lat * Math.PI / 180, lon = satObs.lon * Math.PI / 180;
+  const sLat = Math.sin(lat), cLat = Math.cos(lat), sLon = Math.sin(lon), cLon = Math.cos(lon);
+  const R = 6371.0 + satObs.alt;
+  const ox = R * cLat * cLon, oy = R * cLat * sLon, oz = R * sLat;
+  const dx = x - ox, dy = y - oy, dz = z - oz;
+
+  const S = sLat * cLon * dx + sLat * sLon * dy - cLat * dz;
+  const Ee = -sLon * dx + cLon * dy;
+  const Z = cLat * cLon * dx + cLat * sLon * dy + sLat * dz;
+  const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  const el = Math.asin(Math.max(-1, Math.min(1, Z / dist))) * 180 / Math.PI;
+  let az = Math.atan2(Ee, -S) * 180 / Math.PI;
+  if (az < 0) az += 360;
+  return { az, el, dist, alt: r - 6371.0 };
+}
+
+function satFullAt(tle, ms) {
+  const s0 = satStateAt(tle, ms);
+  const s1 = satStateAt(tle, ms + 1000);
+  return { ...s0, rangeRate: s1.dist - s0.dist }; // km/s
+}
+
+function computePasses(tle, nowMs) {
+  const passes = [];
+  let inPass = false, cur = null;
+  for (let t = nowMs - 60000; t <= nowMs + 86400000; t += 30000) {
+    const s = satStateAt(tle, t);
+    if (s.el > 0 && !inPass) {
+      inPass = true;
+      cur = { aos: t, los: t, maxEl: s.el, track: [] };
+    }
+    if (inPass) {
+      if (s.el > cur.maxEl) cur.maxEl = s.el;
+      cur.track.push({ az: s.az, el: Math.max(0, s.el) });
+      cur.los = t;
+      if (s.el <= 0) {
+        inPass = false;
+        if (cur.maxEl >= 8 && cur.los > nowMs) passes.push(cur);
+        if (passes.length >= 4) break;
+      }
+    }
+  }
+  return passes;
+}
+
+function fmtDur(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sc = s % 60;
+  const p = n => String(n).padStart(2, '0');
+  return `${p(h)}:${p(m)}:${p(sc)}`;
+}
+
+function drawSatRadar(st, track) {
+  const cv = $('satRadar'), g = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, R = W * 0.43;
+  g.clearRect(0, 0, W, H);
+  // Arka plan & esmerkezli halkalar (0, 30, 60 derece)
+  g.fillStyle = '#070a10'; g.beginPath(); g.arc(cx, cy, R + 18, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#253147'; g.lineWidth = 2;
+  [1, 2/3, 1/3].forEach(f => { g.beginPath(); g.arc(cx, cy, R * f, 0, Math.PI * 2); g.stroke(); });
+  // K-G-D-B eksenleri
+  g.beginPath();
+  g.moveTo(cx - R, cy); g.lineTo(cx + R, cy);
+  g.moveTo(cx, cy - R); g.lineTo(cx, cy + R);
+  g.stroke();
+  g.fillStyle = '#78c8ff'; g.font = 'bold 20px Calibri, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('K', cx, cy - R - 12); g.fillText('G', cx, cy + R + 12);
+  g.fillText('D', cx + R + 12, cy); g.fillText('B', cx - R - 12, cy);
+  g.fillStyle = '#5f6f8a'; g.font = '16px monospace';
+  g.fillText('30°', cx + R * 0.67 + 16, cy - 10);
+  g.fillText('60°', cx + R * 0.34 + 16, cy - 10);
+
+  const xy = (az, el) => {
+    const rad = (az - 90) * Math.PI / 180, rr = R * (1 - Math.max(0, el) / 90);
+    return [cx + rr * Math.cos(rad), cy + rr * Math.sin(rad)];
+  };
+
+  // Canli pusula konisi
+  if (satCompOn && satHeading !== null) {
+    const a0 = (satHeading - 105) * Math.PI / 180, a1 = (satHeading - 75) * Math.PI / 180;
+    g.fillStyle = 'rgba(200, 120, 255, 0.22)';
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a1); g.closePath(); g.fill();
+  }
+
+  // Gecis yayi (canli ates turuncusu)
+  if (track && track.length > 1) {
+    g.strokeStyle = '#ff7300'; g.lineWidth = 5;
+    g.beginPath();
+    track.forEach((pt, idx) => {
+      const [x, y] = xy(pt.az, pt.el);
+      if (idx === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    });
+    g.stroke();
+    const [ax, ay] = xy(track[0].az, track[0].el);
+    g.fillStyle = '#00dc50'; g.beginPath(); g.arc(ax, ay, 7, 0, Math.PI * 2); g.fill();
+    const [lx, ly] = xy(track[track.length - 1].az, track[track.length - 1].el);
+    g.fillStyle = '#ff3838'; g.beginPath(); g.arc(lx, ly, 7, 0, Math.PI * 2); g.fill();
+  }
+
+  // Canli uydu noktasi
+  if (st.el > 0) {
+    const [sx, sy] = xy(st.az, st.el);
+    g.fillStyle = 'rgba(255, 220, 0, 0.32)'; g.beginPath(); g.arc(sx, sy, 18, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffe000'; g.beginPath(); g.arc(sx, sy, 9, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(sx, sy, 4, 0, Math.PI * 2); g.fill();
+  }
+}
+
+async function satSendFreq(mhz) {
+  if (!link) return;
+  const hz = Math.round(mhz * 1e6 / 500) * 500; // 500 Hz adim
+  if (Math.abs(hz - satLastSentHz) < 500) return;
+  try {
+    if (!satVfoReady) { await link.cmd('set put 2 0', 3000); satVfoReady = true; }
+    const fStr = (hz / 1e6).toFixed(5);
+    await link.cmd('set put 21 ' + fStr, 3000);
+    satLastSentHz = hz;
+    $('satLog').textContent = `BT Oto-Doppler aktif → Telsiz: ${fStr} MHz (sadece RX)`;
+  } catch (e) {
+    $('satLog').textContent = 'BT frekans hatası: ' + e.message;
+  }
+}
+
+function satStopBt() {
+  satBtAuto = false; satLastSentHz = 0; satVfoReady = false;
+  $('satBtBtn').textContent = 'BT Oto-Doppler Başlat (RX)';
+  $('satBtBtn').classList.remove('tx');
+}
+
+function satRefreshPasses() {
+  const sat = SAT_LIST[+$('satSel').value], raw = satTles[sat.norad] || DEFAULT_TLES[sat.norad];
+  const tle = parseTle(raw[0], raw[1]);
+  satNextPasses = computePasses(tle, Date.now());
+  satCurTrack = satNextPasses[0] ? satNextPasses[0].track : [];
+  const box = $('satPasses');
+  if (!satNextPasses.length) { box.textContent = '24 saat içinde 8° üstü geçiş bulunamadı (TLE Güncelle deneyin).'; return; }
+  box.innerHTML = satNextPasses.map((p, i) => {
+    const tA = new Date(p.aos).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+    const tL = new Date(p.los).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+    const dur = Math.round((p.los - p.aos) / 60000);
+    return `<div><b>${i + 1}.</b> ${tA} – ${tL} (${dur} dk) • <span style="color:#ff9a2e">Max ${p.maxEl.toFixed(0)}°</span></div>`;
+  }).join('');
+}
+
+let satLastRxMhz = 437.8;
+function satTick() {
+  const sat = SAT_LIST[+$('satSel').value], raw = satTles[sat.norad] || DEFAULT_TLES[sat.norad];
+  const tle = parseTle(raw[0], raw[1]), now = Date.now();
+  const st = satFullAt(tle, now);
+  const dopDown = (-st.rangeRate / 299792.458) * sat.down; // MHz
+  const rxMhz = sat.down + dopDown;
+  satLastRxMhz = rxMhz;
+
+  $('satAz').textContent = st.az.toFixed(1) + '°';
+  $('satEl').textContent = st.el.toFixed(1) + '°';
+  $('satAlt').textContent = Math.round(st.alt) + ' km';
+  $('satDist').textContent = Math.round(st.dist) + ' km';
+  $('satRxFreq').textContent = rxMhz.toFixed(4) + ' MHz';
+  $('satDop').textContent = (dopDown >= 0 ? '+' : '') + (dopDown * 1000).toFixed(1) + ' kHz';
+  $('satMode').textContent = sat.mode;
+  if (sat.up) {
+    const dopUp = (st.rangeRate / 299792.458) * sat.up;
+    $('satUpRow').style.display = 'flex';
+    $('satUpFreq').textContent = `${(sat.up + dopUp).toFixed(4)} MHz${sat.tone ? ' T' + sat.tone : ''}`;
+  } else {
+    $('satUpRow').style.display = 'none';
+  }
+
+  const p0 = satNextPasses[0];
+  if (st.el > 0) {
+    $('satTimer').classList.add('live');
+    $('satTimer').textContent = p0 ? fmtDur(p0.los - now) : 'CANLI';
+    $('satState').textContent = 'UYDU GÖKYÜZÜNDE (CANLI GEÇİŞ)';
+  } else {
+    $('satTimer').classList.remove('live');
+    $('satTimer').textContent = p0 ? fmtDur(p0.aos - now) : '--:--:--';
+    $('satState').textContent = p0 ? `Sıradaki doğuşa kalan (Max ${p0.maxEl.toFixed(0)}°)` : 'Ufuk altında';
+  }
+  drawSatRadar(st, satCurTrack);
+  if (satBtAuto && link && !link.busy) satSendFreq(rxMhz);
+}
+
+function satOpen() {
+  satRefreshPasses();
+  satTick();
+  if (!satTimerId) satTimerId = setInterval(() => {
+    if ($('sh-sat').classList.contains('open') || satBtAuto) satTick();
+  }, 1500);
+}
+
+$('satSel').onchange = () => { satLastSentHz = 0; satRefreshPasses(); satTick(); };
+
+$('satBtBtn').onclick = () => {
+  if (!link) return alert('Önce Bluetooth ile telsize bağlan.');
+  if (satBtAuto) { satStopBt(); $('satLog').textContent = 'BT Oto-Doppler durduruldu.'; return; }
+  satBtAuto = true; satLastSentHz = 0; satVfoReady = false;
+  $('satBtBtn').textContent = 'BT Oto-Doppler Durdur';
+  $('satBtBtn').classList.add('tx');
+  satSendFreq(satLastRxMhz);
+};
+
+$('satTuneOnce').onclick = () => { satLastSentHz = 0; satSendFreq(satLastRxMhz); };
+
+$('satTleBtn').onclick = async () => {
+  $('satTleBtn').disabled = true; $('satTleBtn').textContent = 'İniyor...';
+  try {
+    const urls = [
+      'https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=tle',
+      'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=tle',
+      'https://celestrak.org/NORAD/elements/gp.php?CATNR=33591&FORMAT=tle'
+    ];
+    let n = 0;
+    for (const u of urls) {
+      const r = await fetch(u);
+      if (!r.ok) continue;
+      const lines = (await r.text()).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      for (let i = 0; i < lines.length - 1; i++) {
+        if (lines[i].startsWith('1 ') && lines[i + 1].startsWith('2 ')) {
+          const cat = parseInt(lines[i].slice(2, 7), 10);
+          if (!isNaN(cat)) { satTles[cat] = [lines[i], lines[i + 1]]; n++; }
+          i++;
+        }
+      }
+    }
+    localStorage.setItem('ta7ozy_tles_v1', JSON.stringify({ at: Date.now(), data: satTles }));
+    satRefreshPasses(); satTick();
+    $('satLog').textContent = `CelesTrak'ten ${n} uydu yörüngesi güncellendi!`;
+  } catch (e) {
+    $('satLog').textContent = 'TLE indirilemedi (internet kontrol edin): ' + e.message;
+  } finally {
+    $('satTleBtn').disabled = false; $('satTleBtn').textContent = 'TLE Güncelle';
+  }
+};
+
+$('satGpsBtn').onclick = () => {
+  if (!navigator.geolocation) return alert('GPS desteklenmiyor.');
+  $('satLog').textContent = 'GPS konumu alınıyor...';
+  navigator.geolocation.getCurrentPosition(p => {
+    satObs = { lat: p.coords.latitude, lon: p.coords.longitude, alt: (p.coords.altitude || 1050) / 1000 };
+    localStorage.setItem('ta7ozy_qth_v1', JSON.stringify(satObs));
+    satRefreshPasses(); satTick();
+    $('satLog').textContent = `Konum güncellendi: ${satObs.lat.toFixed(4)}, ${satObs.lon.toFixed(4)}`;
+  }, e => { $('satLog').textContent = 'GPS hatası: ' + e.message; }, { enableHighAccuracy: true, timeout: 15000 });
+};
+
+$('satCompBtn').onclick = async () => {
+  if (satCompOn) { satCompOn = false; satHeading = null; $('satCompBtn').textContent = 'Pusula: Kapalı'; return; }
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    try { if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return; } catch { return; }
+  }
+  satCompOn = true;
+  $('satCompBtn').textContent = 'Pusula: Açık';
+  window.addEventListener('deviceorientationabsolute', e => {
+    if (satCompOn && typeof e.alpha === 'number') satHeading = (360 - e.alpha) % 360;
+  }, true);
+  window.addEventListener('deviceorientation', e => {
+    if (satCompOn && satHeading === null && typeof e.alpha === 'number') satHeading = (360 - e.alpha) % 360;
+  }, true);
+};
 </script>
 </body>
 </html>
