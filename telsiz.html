@@ -711,6 +711,7 @@
     </div>
     <div class="sheet-body">
       <div class="warn-box"><b>1. UPDATE çıkarsa MENU'ya BASMA, EXIT de!</b> Resmî güncelleme özel yazılımımızın üstüne yazar.</div>
+      <button id="appUpdateBtn" class="btn warn" style="margin:6px 0">Uygulamayı Yenile / Güncelle (Önbelleği Temizle)</button>
       <a href="kitapcik.html" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none;margin:8px 0">Tam Kullanım Kitapçığını Aç (Osman OZAN)</a>
       <div class="box">
         <h3>Özel Yazılım Özellikleri (v1.0.26-ozan35)</h3>
@@ -1373,7 +1374,25 @@ $('posBtn').onclick = async () => {
   try { await link.write('POS\r\n'); status('Konum yayını gönderildi.'); } catch (e) { alert(e.message); }
 };
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update().catch(() => {});
+  }).catch(() => {});
+}
+$('appUpdateBtn').onclick = async () => {
+  $('appUpdateBtn').textContent = 'Güncelleniyor...';
+  try {
+    if ('caches' in window) {
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch {}
+  location.replace(location.pathname + '?v=' + Date.now());
+};
 
 // Gercek WebAPK kurulum dugmesi (Chrome rozetsiz tek basina uygulama ikonu icin)
 let deferredPrompt = null;
