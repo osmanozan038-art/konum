@@ -184,7 +184,7 @@
       <a href="#m-channel">4. Menü 1: CHANNEL (Kanal)</a>
       <a href="#m-scan">5. Menü 2: SCAN &amp; ZONES</a>
       <a href="#m-tx">6. Menü 3: TRANSMIT</a>
-      <a href="#m-apps">7. Menü 4: APPS (15 Uygulama)</a>
+      <a href="#m-apps">7. Menü 4: APPS (17 Uygulama)</a>
       <a href="#m-sys">8. Menü 5: SYSTEM &amp; Gizli Menü</a>
       <a href="#m-about">9. Menü 6: ABOUT &amp; Kurtarma</a>
       <a href="#bantlar">10. PMR446, Hava Bandı &amp; 358 Kanal</a>
@@ -202,7 +202,7 @@
 
     <!-- KAPAK -->
     <div id="kapak" class="cover">
-      <span class="cover-tag">RESMÎ ÖZEL KULLANIM KİTAPÇIĞI • SÜRÜM v1.0.26-ozan35</span>
+      <span class="cover-tag">RESMÎ ÖZEL KULLANIM KİTAPÇIĞI • SÜRÜM v1.0.26-ozan37</span>
       <h1>TA7OZY TELSİZ</h1>
       <p class="lead">
         Baofeng UV-5R Mini donanımı üzerine özel olarak geliştirilmiş <b>TA7OZY Telsiz</b> yazılımının her ekranını,
@@ -210,7 +210,7 @@
       </p>
       <div class="meta-grid">
         <div class="meta-box"><span>Yazar &amp; Programcı</span><b>Osman OZAN (TA7OZY)</b></div>
-        <div class="meta-box"><span>Telsiz &amp; Sistem</span><b>TA7OZY • v1.0.26-ozan35</b></div>
+        <div class="meta-box"><span>Telsiz &amp; Sistem</span><b>TA7OZY • v1.0.26-ozan37</b></div>
         <div class="meta-box"><span>Hafıza &amp; Bölgeler</span><b>358 Kanal • 13 Bölge (12.5K)</b></div>
         <div class="meta-box"><span>APRS Kimliği</span><b>TA7OZY-7 • 144.800 MHz</b></div>
       </div>
@@ -221,7 +221,7 @@
       <p><b>TA7OZY Telsiz</b>, çift bantlı (VHF 144–146 MHz / UHF 430–440 MHz + PMR446 + Hava Bandı RX + FM Radyo) taşınabilir amatör el telsizidir. Kişiselleştirilmiş sistem yazılımı sayesinde standart cihazlarda bulunmayan akıllı ekran ışığı (MAX/MIN), 8 çizgili gerçek güç göstergesi, voltaj + yürüyen ışıklı şarj ikonu, kaydırılabilir bölge listesi, PTT'de gerçek TX frekansı gösterimi, son 10 saniye flaşlı zaman aşımı uyarısı, APRS konum/mesaj ve Bluetooth canlı ekran kumandası sunar.</p>
       <div class="alert">
         <b>ALTIN KURAL 1 — Ekranda "UPDATE" çıkarsa MENU'ya BASMA, EXIT'e bas!</b><br>
-        Resmî güncelleme ekranı özel <b>TA7OZY (ozan35)</b> yazılımının ve <b>aprs_ozan4</b> uygulamasının üzerine yazar. Güncelleme sadece kendi bilgisayarımızdan yapılır.
+        Resmî güncelleme ekranı özel <b>TA7OZY (ozan37)</b> yazılımının ve özel uygulamaların üzerine yazar. Güncelleme sadece kendi bilgisayarımızdan yapılır.
       </div>
       <div class="alert warn">
         <b>ALTIN KURAL 2 — Yayın Güvenliği:</b> Hava bandında (108–136 MHz) sadece dinleme yapılır. PMR446 kanallarında (446.006–446.193 MHz) <code>HAM+PMR446</code> kilidi düşük güç (<code>1W</code>/<code>500mW</code>) ve dar bant (<code>NARROW</code>) ister. Antensiz mandal (PTT) basma.
@@ -293,7 +293,7 @@
         <table>
           <thead><tr><th>Tuş</th><th>Basış</th><th>Görev</th><th>Açıklama</th></tr></thead>
           <tbody>
-            <tr><td><span class="k">=</span></td><td>Kısa bas</td><td><b>ENH SPECTRUM</b></td><td>Canlı frekans spektrum analizörünü açar.</td></tr>
+            <tr><td><span class="k">=</span></td><td>Kısa bas</td><td><b>PRO SPECTRUM</b></td><td>Özel <b>TA7OZY v1.6</b> canlı spektrum analizörünü açar (3 sayfa + 6 hızlı bant).</td></tr>
             <tr><td><span class="k">=</span></td><td>Çift bas</td><td><b>REVERSE (REV)</b></td><td>Röle alış ve gönderme frekanslarını geçici yer değiştirir (tekrar çift basınca normale döner).</td></tr>
             <tr><td><span class="k">=</span></td><td>Basılı tut</td><td><b>MONITOR</b></td><td>Susturucuyu geçici açar, çok zayıf sinyalleri dinletir.</td></tr>
             <tr><td><span class="k">=</span> + Açma</td><td>Açarken tut</td><td><b>GİZLİ MENÜ</b></td><td>Telsizi <code>=</code> basılı tutarak açarsan <code>SYSTEM</code> altında <code>REGION</code>, <code>TX LOCK</code>, <code>PC INSTALL</code>, <code>BATT RESET</code> açılır.</td></tr>
@@ -318,7 +318,9 @@
             <tr><td><span class="k">8</span></td><td>Uzun / <code>#+8</code></td><td><b>WATCH MODE</b></td><td><code>DUAL WATCH</code> / <code>SINGLE WATCH</code> / <code>SINGLE VFO</code> geçişi.</td></tr>
             <tr><td><span class="k">9</span></td><td>Uzun / <code>#+9</code></td><td><b>MONITOR</b></td><td>Kalıcı MONITOR aç / kapa.</td></tr>
             <tr><td><span class="k">0</span></td><td>Uzun / <code>#+0</code></td><td><b>FM RADIO</b></td><td>FM radyo uygulamasını açar.</td></tr>
-            <tr><td><span class="k">A/B, V/M, MENU</span></td><td>Uzun bas</td><td><b>ÖZEL ATAMA</b></td><td>Şu an boş; <code>MENU → SYSTEM → BUTTON MAP</code>'ten istediğin uygulamayı/görevi atayabilirsin.</td></tr>
+            <tr><td><span class="k">A/B</span></td><td>Uzun bas</td><td><b>ZONES ★</b></td><td>Kaydırılabilir 13 bölge listesini (<code>ALL</code>, <code>KAYSERI</code>, <code>PMR446</code>...) doğrudan açar; seçince veya <code>EXIT</code> ile ana ekrana döner.</td></tr>
+            <tr><td><span class="k">V/M</span></td><td>Uzun bas</td><td><b>BRIGHTNESS ★</b></td><td>Ekran parlaklığını (<code>50% → 60% → 70% → 80% → 90% → 100%</code>) tek tuşla değiştirir ve anında uygular.</td></tr>
+            <tr><td><span class="k">MENU</span></td><td>Uzun bas</td><td><b>TX POWER ★</b></td><td>Çıkış gücünü (<code>5W → 2W → 1W → 500mW → 250mW → 125mW</code>) tek tuşla değiştirir.</td></tr>
           </tbody>
         </table>
       </div>
@@ -370,14 +372,16 @@
 
     <!-- MENU 4: APPS -->
     <section id="m-apps" class="sec">
-      <h2>7. Menü 4 — APPS (Kurulu 15 Uygulama)</h2>
-      <p><code>MENU → APPS</code> altında 5 yerleşik, 4 özel TA7OZY ve 6 hazır uygulama bulunur:</p>
+      <h2>7. Menü 4 — APPS (Kurulu 17 Uygulama)</h2>
+      <p><code>MENU → APPS</code> altında 5 yerleşik, <b>6 özel TA7OZY</b> ve 6 hazır uygulama bulunur (toplam 17 uygulama; <code>ozan37</code> ile tüm büyük yazılar 16-seviyeli pürüzsüz Calibri ile çizilir):</p>
       <div class="twrap">
         <table>
           <thead><tr><th>Uygulama</th><th>Tür</th><th>Ne İşe Yarar?</th></tr></thead>
           <tbody>
+            <tr><td><b>PRO SPECTRUM ★</b></td><td><span class="b tx">Özel (v1.6 TA7OZY)</span></td><td>Gelişmiş canlı spektrum analizörü: Peak Hold, turuncu Squelch + akıllı <code>V/M</code> Oto-SQL, sağ altta kanal adı/S-birimi, 6 hızlı bant ve Türkçe Sabit S-Metre/Bilgi sayfaları (kısayol: <code>=</code> kısa bas).</td></tr>
+            <tr><td><b>QTH GRID ★</b></td><td><span class="b tx">Özel (v1.0 TA7OZY)</span></td><td>Maidenhead Grid (4/6 hane) kuş uçuşu mesafe (km), pusula yönü + görsel ibre, ters yön ve koordinat hesaplayıcı; 14 hazır Türkiye şehri + kalıcı kendi QTH (<code>KM78SR</code>).</td></tr>
+            <tr><td><b>ANTEN BOYU ★</b></td><td><span class="b tx">Özel (v1.1 TA7OZY)</span></td><td>Aktif VFO frekansını otomatik okuyarak 1/4 çubuk, 1/2 dipol, 5/8 dikey, 1/1 tam dalga ve dipol 1 kol boyunu (<code>K0.95</code> tel / <code>K1.00</code> teorik) cm olarak hesaplar.</td></tr>
             <tr><td><b>APRS ★</b></td><td><span class="b tx">Özel (aprs_ozan4)</span></td><td>144.800 MHz'de konum (<code>TA7OZY-7</code>, yorum: <code>OZAN-UV5R-Mini</code>) ve mesaj gönderir. Telefon Bluetooth uygulamasından canlı GPS ve mesaj alır.</td></tr>
-            <tr><td><b>ENH SPECTRUM ★</b></td><td><span class="b tx">Özel (v0.7)</span></td><td>Gelişmiş canlı spektrum analizörü (kısayol: <code>=</code> kısa basış).</td></tr>
             <tr><td><b>WATERFALL ★</b></td><td><span class="b tx">Özel (v1.6)</span></td><td>Zaman içinde akan şelale (waterfall) sinyal grafiği.</td></tr>
             <tr><td><b>ANTEN TEST ★</b></td><td><span class="b tx">Özel (v1.1)</span></td><td>Farklı antenlerin alış sinyal gücünü (dBm) yan yana karşılaştırır.</td></tr>
             <tr><td><b>CHANNELS</b></td><td><span class="b in">Hazır</span></td><td>358 kanalı ve 13 bölgeyi tam ekran liste olarak gezer.</td></tr>
@@ -391,6 +395,71 @@
             <tr><td><b>HEARD</b></td><td><span class="b rx">Yerleşik</span></td><td>Telsiz açıldığından beri en son hangi kanal/frekansta ne kadar süre konuşma duyulduğunu listeler.</td></tr>
             <tr><td><b>SYSTEM INFO</b></td><td><span class="b rx">Yerleşik</span></td><td>İşlemci, flash bellek, pil voltajı ve sistem donanım bilgileri.</td></tr>
             <tr><td><b>TASK MANAGER</b></td><td><span class="b rx">Yerleşik</span></td><td>Çalışan arka plan görevleri ve bellek kullanımı.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.1. PRO SPECTRUM v1.6 TA7OZY — Detaylı Ekran ve Tuş Rehberi</h3>
+      <p>Ana ekranda <code>=</code> tuşuna kısa basınca açılır. <b>3 ana sayfa + 1 Frekans/Hızlı Bant ekranı</b> vardır (sayfalar arası geçiş <code>=</code> tuşudur). Tüm ayarlar (adım, sütun, squelch, ölçek, W/N) telsiz hafızasına kalıcı kaydedilir.</p>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">Ekrandaki Her Öğenin Anlamı (Sayfa 1 — Canlı Spektrum)</span><span class="mi-o">TA7OZY • 64X 12.5K • 8.0V</span></div><div class="mi-d">
+        <ul>
+          <li><b>Üst Mavi Çubuk:</b> <code>TA7OZY</code> (tasarımcı imzası) • <code>64X 12.5K</code> (sütun sayısı × frekans adımı = toplam taranan aralık, ör. 64×12.5K = 800 kHz) • <code>8.0V</code> (pil voltajı).</li>
+          <li><b>Kırmızı/Sarı Üçgen Ok (▼):</b> O anki en güçlü (tepe/pik) sinyalin sütununu işaret eder.</li>
+          <li><b>Turuncu Kesikli Çizgi (<code>- - -</code>):</b> Squelch (susturma) eşiği. Çubuk bu çizgiyi aşarsa tarama durur ve o frekansın <b>sesi açılır</b>.</li>
+          <li><b>Gradyan Çubuklar + Peak Hold:</b> Altı yeşil, squelch üstü turuncu/kırmızı, en güçlü sütun <b>sarı</b>dır. Çubukların üstündeki <b>2 px açık mavi/beyaz çizgiler (Peak Hold)</b> kısa mandalların tepe izini dinamik olarak tutar.</li>
+          <li><b>Beyaz Bant Sınırları (<code>438.60000 440.20000</code>):</b> Taranan bandın sol başlangıç ve sağ bitiş frekansı.</li>
+          <li><b>Büyük Calibri Frekans:</b> <b>Sarı</b> = en güçlü tepe (ses kapalı), <b>Yeşil</b> = squelch açıldı, canlı dinliyor (<code>RX</code>), <b>Cyan</b> = tarıyor/sinyal yok.</li>
+          <li><b>Alt Satır 1 (<code>PK/RX -95DBM</code> • <code>SQL -100</code>):</b> <code>PK</code> = tepe seviyesi, <code>RX</code> = canlı alış seviyesi (0'a yaklaştıkça güçlü), <code>SQL</code> = turuncu çizginin dBm değeri.</li>
+          <li><b>Alt Satır 2 (<code>AUTO W</code> • <code>ALI DAGI</code> / <code>S2 NF-115</code>):</b> Solda modülasyon (<code>FM/AM/USB</code>) ve filtre (<code>W</code> geniş / <code>N</code> dar). Sağda frekans kayıtlı 358 kanaldan biriyle eşleşirse <b>kanal adı</b> (ör. <code>ALI DAGI</code>, <code>ERCIYES</code>), eşleşmezse <b>S-birimi (<code>S0–S9+</code>)</b> ve ortam gürültü tabanı (<b><code>NF</code></b> = Noise Floor) yazar.</li>
+        </ul>
+      </div></div>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>Tuş</th><th>Sayfa 1 (Spektrum)</th><th>Sayfa 2 (Sabit S-Metre) / Diğer</th></tr></thead>
+          <tbody>
+            <tr><td><span class="k">V/M</span></td><td><b>Akıllı Squelch:</b> İlk basış <b>Oto-SQL</b> (NF + 8 dB); 2,5 sn içinde tekrar bastıkça <b>+3 dB yukarı</b> adımlar.</td><td>Sabit ekranda da aynı akıllı Oto-SQL / +3 dB çalışır.</td></tr>
+            <tr><td><span class="k">*</span> / <span class="k">#+▲</span></td><td>Squelch 1 dB <b>aşağı</b> (<code>*</code>) / <b>yukarı</b> (<code>F+UP</code>).</td><td>Sabit ve Bilgi sayfalarında da çalışır.</td></tr>
+            <tr><td><span class="k">5</span></td><td><b>Frekans / Hızlı Bant:</b> <code>UP/DN</code> ile 6 hazır bant (<code>70CM</code>, <code>2M</code>, <code>PMR446</code>, <code>APRS</code>, <code>AIRBAND</code>, <code>UHF 433</code>) seç veya <code>0-9</code> + <code>*</code> ile elle frekans yaz, <code>MENU</code> git.</td><td>Sabit ekranda da yeni frekansa gitmeyi açar.</td></tr>
+            <tr><td><span class="k">=</span></td><td><b>Sayfa 2'ye (<code>SABIT</code>)</b> geçer (canlı S-metre ve dBm çubuğu).</td><td>2. basış <b>Sayfa 3 (<code>BILGI</code>)</b> Türkçe rehber; 3. basış tekrar <b>Sayfa 1</b>.</td></tr>
+            <tr><td><span class="k">▲ / ▼</span></td><td>Taranan bandı sola / sağa kaydırır.</td><td>Sabit ekranda ince frekans ayarı; Bilgi sayfasında kaydırma.</td></tr>
+            <tr><td><span class="k">1</span> / <span class="k">7</span></td><td>Tarama adımını artırır / azaltır (<code>0.01K – 100K</code>, varsayılan <code>12.5K</code>).</td><td>—</td></tr>
+            <tr><td><span class="k">2</span> / <span class="k">8</span></td><td>Bandı kaydırma adımını artırır / azaltır.</td><td>—</td></tr>
+            <tr><td><span class="k">3</span> / <span class="k">9</span></td><td>Grafik üst tavanını (<code>dbMax</code>, varsayılan <code>-65 dBm</code>) yükseltir / düşürür.</td><td>Sabit ekranda da ölçek tavanını ayarlar.</td></tr>
+            <tr><td><span class="k">4</span></td><td>Sütun sayısını değiştirir (<code>128 / 64 / 32 / 16</code>).</td><td>—</td></tr>
+            <tr><td><span class="k">0</span> / <span class="k">6</span></td><td><code>0</code>: Modülasyon (<code>FM / AM / USB</code>) • <code>6</code>: Filtre (<code>GENİŞ W / DAR N</code>).</td><td>Sabit ekranda da anında değişir.</td></tr>
+            <tr><td><span class="k">A/B</span></td><td>Parazit yapan tepe sütununu <b>atlar / susturur</b>.</td><td>Sabit ekranda sürekli dinlemeyi (<b><code>MON</code></b>) açıp kapatır.</td></tr>
+            <tr><td><span class="k">MENU</span> / <span class="k">EXIT</span></td><td><code>MENU</code>: Tepe frekansını VFO'ya alıp çıkar • <code>EXIT</code>: Çıkar.</td><td>Sabit ekranda <code>MENU</code> VFO'ya alır, <code>EXIT</code> spektruma döner.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.2. QTH GRID v1.0 TA7OZY — Mesafe &amp; Pusula Hesaplayıcı</h3>
+      <p><code>MENU → APPS → QTH GRID</code> ile açılır. <b>3 ekranı</b> vardır: (1) Ana Pusula &amp; Mesafe Ekranı, (2) 14 Hazır Türkiye Şehri Listesi, (3) 4/6 Hane Elle Grid Girişi. Kendi QTH'n (varsayılan Kayseri <code>KM78SR</code>) ve son hedef telsiz hafızasında kalıcı saklanır.</p>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>Tuş</th><th>Görev</th><th>Açıklama</th></tr></thead>
+          <tbody>
+            <tr><td><span class="k">▲ / ▼</span></td><td><b>Hızlı Şehir</b></td><td>Ana ekranda 14 Türkiye şehri arasında anında geçiş yapar (mesafe km, yön derecesi + pusula oku, ters yön <code>TRS</code> ve koordinat anında güncellenir).</td></tr>
+            <tr><td><span class="k">1</span></td><td><b>Şehir Listesi</b></td><td>14 Türkiye şehrini liste halinde açar (<code>UP/DN</code> seç, <code>MENU</code> onayla, <code>EXIT</code> geri).</td></tr>
+            <tr><td><span class="k">2</span></td><td><b>Hedef Grid Gir</b></td><td>Karşı istasyonun 4 veya 6 haneli Maidenhead Grid'ini elle girersin (<code>UP/DN</code> harf/rakam, <code>MENU</code> sonraki hane, <code>0</code> son 2 haneyi sil, <code>EXIT</code> iptal).</td></tr>
+            <tr><td><span class="k">3</span></td><td><b>Benim QTH</b></td><td>Kendi 4/6 haneli QTH Grid'ini değiştirip telsiz hafızasına kalıcı kaydedersin.</td></tr>
+            <tr><td><span class="k">EXIT</span></td><td><b>Çıkış</b></td><td>Ana ekrandan uygulamayı kapatır.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.3. ANTEN BOYU v1.1 TA7OZY — Anten Boyu Hesaplayıcı</h3>
+      <p><code>MENU → APPS → ANTEN BOYU</code> ile açılır. <b>2 ekranı</b> vardır: (1) Ana Hesap Ekranı, (2) Elle Frekans Girişi Ekranı. Açıldığında telsizin aktif VFO/kanal frekansını otomatik okur; tek ekranda <b>1/4 Çubuk</b>, <b>1/2 Dipol</b>, <b>5/8 Dikey</b>, <b>1/1 Tam Dalga</b> ve <b>Dipol 1 Kol</b> boylarını <code>CM</code> (10 m üstü <code>M</code>) cinsinden verir.</p>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>Tuş</th><th>Görev</th><th>Açıklama</th></tr></thead>
+          <tbody>
+            <tr><td><span class="k">1</span></td><td><b>Hazır Bantlar</b></td><td>8 hazır bant arasında tek tuşla döner (<code>70CM ROLE</code>, <code>2M AMATOR</code>, <code>PMR 446</code>, <code>APRS VHF</code>, <code>LORA 433</code>, <code>AIRBAND</code>, <code>FM RADYO</code>, <code>CB 27MHZ</code>).</td></tr>
+            <tr><td><span class="k">2</span></td><td><b>Frekans Gir</b></td><td><code>1 – 1300 MHz</code> arası istediğin frekansı elle yazarsın (<code>0-9</code> rakam, <code>*</code> nokta, <code>MENU</code> hesapla, <code>EXIT</code> sil/geri).</td></tr>
+            <tr><td><span class="k">3</span></td><td><b>Katsayı (K)</b></td><td><b><code>K0.95</code></b> (gerçek tel/çubuk kesim boyu — önerilen) ile <b><code>K1.00</code></b> (teorik serbest uzay) arasında geçiş yapar.</td></tr>
+            <tr><td><span class="k">0</span></td><td><b>Aktif VFO</b></td><td>Telsizin o anki çalışma frekansına geri döner.</td></tr>
+            <tr><td><span class="k">▲ / ▼</span></td><td><b>Adımla</b></td><td>Frekansı 0,5 MHz (HF'de 0,1 MHz) adımlarla artırır / azaltır.</td></tr>
+            <tr><td><span class="k">EXIT</span></td><td><b>Çıkış</b></td><td>Uygulamadan çıkar.</td></tr>
           </tbody>
         </table>
       </div>
@@ -410,7 +479,7 @@
       <div class="menu-item"><div class="mi-h"><span class="mi-n">AM FIX</span><span class="mi-o">OFF | ON</span></div><div class="mi-d">Hava bandı (AM) dinlerken ses patlamasını giderir ve netleştirir.</div><div class="mi-r">Önerilen: ON.</div></div>
       <div class="menu-item"><div class="mi-h"><span class="mi-n">BLUETOOTH</span><span class="mi-o">OFF | ON</span></div><div class="mi-d">Telefon/tablet uygulaması (<code>TA7OZY</code>) ve APRS konum/mesaj bağlantısı için Bluetooth'u açar/kapatır.</div></div>
       <div class="menu-item"><div class="mi-h"><span class="mi-n">MENU EXIT / RADIO NAME / HOME APP</span><span class="mi-o">5S–60S • Metin • Uygulama</span></div><div class="mi-d">Menüden otomatik çıkış süresi (<code>10S</code>), telsizin adı (<code>TA7OZY</code>) ve açılışta otomatik açılacak uygulama (<code>NONE</code>).</div></div>
-      <div class="menu-item"><div class="mi-h"><span class="mi-n">BUTTON MAP</span><span class="mi-o">= PRESS / DOUBLE / HOLD • LAMP • A/B / V/M / MENU HOLD</span></div><div class="mi-d">Kısayol tuşlarına istediğin görev veya uygulamayı atayabileceğin alt menüdür.</div></div>
+      <div class="menu-item"><div class="mi-h"><span class="mi-n">BUTTON MAP ★</span><span class="mi-o">= PRESS / DOUBLE / HOLD • LAMP • A/B / V/M / MENU HOLD</span></div><div class="mi-d"><b>ozan36 özelliği:</b> Kısayol seçeneklerine <code>ZONES</code>, <code>BRIGHTNESS</code>, <code>BLUETOOTH</code> ve <code>MODULATION</code> eklendi. Güncel atamalar: <code>= PRESS → PRO SPECTRUM</code>, <code>= DOUBLE → REVERSE</code>, <code>= HOLD → MONITOR</code>, <code>LAMP → LAMP</code>, <code>A/B HOLD → ZONES</code>, <code>V/M HOLD → BRIGHTNESS</code>, <code>MENU HOLD → POWER</code>.</div></div>
 
       <h3>Gizli Sistem Menüsü (Telsizi <code>=</code> tuşuna basılı tutarak aç!)</h3>
       <div class="menu-item"><div class="mi-h"><span class="mi-n">REGION</span><span class="mi-o">ITU | US | EU/UK | AU</span></div><div class="mi-d">Bölgesel bant planı. Türkiye için <b><code>EU/UK</code></b> seçili olmalıdır.</div></div>
@@ -421,7 +490,7 @@
     <!-- MENU 6: ABOUT -->
     <section id="m-about" class="sec">
       <h2>9. Menü 6 — ABOUT (Hakkında &amp; Kurtarma)</h2>
-      <p><code>MENU → ABOUT</code> ekranında yüklü sistem sürümü (<code>v1.0.26-ozan35</code>) ve cihaz bilgileri görünür:</p>
+      <p><code>MENU → ABOUT</code> ekranında yüklü sistem sürümü (<code>v1.0.26-ozan37</code>) ve cihaz bilgileri görünür:</p>
       <ul>
         <li><b><code>1</code> tuşu:</b> Doğrudan <code>SYSTEM INFO</code> donanım bilgisi ekranını açar.</li>
         <li><b><code>*</code> tuşu:</b> Acil USB kurtarma moduna (<code>RESCUE</code>) yeniden başlatır — sadece bilgisayar yazılım yükleme kurtarması gerektiğinde kullanılır.</li>
@@ -479,7 +548,7 @@
 
     <footer>
       <b>TA7OZY Telsiz — Eksiksiz Kullanım Kitapçığı</b><br>
-      Yazar &amp; Programcı: <b>Osman OZAN (TA7OZY)</b> • Kayseri • Sürüm: <code>v1.0.26-ozan35</code> • 73!
+      Yazar &amp; Programcı: <b>Osman OZAN (TA7OZY)</b> • Kayseri • Sürüm: <code>v1.0.26-ozan37</code> • 73!
     </footer>
   </main>
 </div>
