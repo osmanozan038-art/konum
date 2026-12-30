@@ -672,12 +672,13 @@
     </div>
     <div class="sheet-body">
       <div class="box">
-        <h3>GPS Konumunu Telsize Yaz (Yayın yapmaz)</h3>
-        <div class="note">Telsiz ana ekrandayken (APRS kapalı) konumunu yazar.</div>
-        <button id="gpsBtn" class="btn" disabled>GPS Konumumu Al ve Yaz</button>
+        <h3>APRS 1.9 Canlı GPS &amp; Google Harita Konumu (Yayın yapmaz)</h3>
+        <div class="note">Telsizde <b>APRS 1.9 açıkken</b> canlı <b>$GPS</b> gönderir (<code>SAVEPOS=YES</code> ise kaydeder); <b>APRS kapalıyken</b> doğrudan telsiz ayarlarına kalıcı yazar.</div>
+        <button id="gpsBtn" class="btn" disabled>GPS Konumumu Al ve Telsize Gönder</button>
         <div id="konumOut" class="note">Konum henüz alınmadı.</div>
-        <input id="elle" type="text" inputmode="decimal" placeholder="Elle koordinat: 38.70167, 35.55667">
-        <button id="elleBtn" class="btn alt" disabled>Koordinatı Telsize Yaz</button>
+        <input id="elle" type="text" inputmode="decimal" placeholder="Google Harita yapıştır: 38.71833, 35.54000">
+        <div id="elleAprs" class="note">APRS formatı önizlemesi burada görünür.</div>
+        <button id="elleBtn" class="btn alt" disabled>Google Harita Koordinatını Telsize Gönder</button>
       </div>
       <div class="box">
         <h3>APRS Mesaj Gönder (TX 144.800)</h3>
@@ -758,7 +759,7 @@
       </div>
       <div class="box">
         <h3>Kurulu 15 Uygulama (MENU → APPS)</h3>
-        <div class="item"><div class="item-head"><span class="item-name">APRS ★</span><span class="item-val">aprs_ozan4</span></div><div class="item-desc">144.800'de konum (OZAN-UV5R-Mini) ve mesaj gönderir.</div></div>
+        <div class="item"><div class="item-head"><span class="item-name">APRS ★</span><span class="item-val">APRS 1.9 + Ana Menü</span></div><div class="item-desc">144.800'de konum (OZAN-UV5R-Mini) ve mesaj gönderir.</div></div>
         <div class="item"><div class="item-head"><span class="item-name">ANTEN TEST ★</span><span class="item-val">v1.1</span></div><div class="item-desc">Antenlerin alış sinyal gücünü (dBm) karşılaştırır.</div></div>
         <div class="item"><div class="item-head"><span class="item-name">ENH SPECTRUM ★ / WATERFALL ★</span><span class="item-val">v0.7 / v1.6</span></div><div class="item-desc">Canlı spektrum ve akan şelale grafiği.</div></div>
         <div class="item"><div class="item-head"><span class="item-name">CHANNELS / SIGNAL METER / FREQ COPY</span><span class="item-val">Hazır</span></div><div class="item-desc">358 kanal listesi, tilki avı S-metresi, frekans kopyalama.</div></div>
@@ -1319,12 +1320,43 @@ $('kaydetTum').onclick = async () => {
   for (const id of ids) await saveOne(id);
 };
 
-// ---- APRS Konum & Mesaj
+// ---- APRS 1.9 Canli GPS & Google Harita Konumu
 const fmt = n => n.toFixed(5);
+const toAprsDm = (v, isLon) => {
+  const a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
+  const ds = String(d).padStart(isLon ? 3 : 2, '0');
+  const ms = m.toFixed(2).padStart(5, '0');
+  return ds + ms + (isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N'));
+};
+const parseCoordPair = txt => {
+  const m = (txt || '').match(/-?\d+(?:[.,]\d+)?/g);
+  if (!m || m.length < 2) return null;
+  const lat = parseFloat(m[0].replace(',', '.')), lon = parseFloat(m[1].replace(',', '.'));
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon };
+};
+$('elle').addEventListener('input', () => {
+  const c = parseCoordPair($('elle').value);
+  $('elleAprs').textContent = c
+    ? `APRS (DDMM.mm): ${toAprsDm(c.lat, false)}  ${toAprsDm(c.lon, true)}`
+    : 'APRS formatı önizlemesi burada görünür.';
+});
 const sade = s => s.replace(/ç/g,'c').replace(/Ç/g,'C').replace(/ğ/g,'g').replace(/Ğ/g,'G').replace(/ı/g,'i').replace(/İ/g,'I').replace(/ö/g,'o').replace(/Ö/g,'O').replace(/ş/g,'s').replace(/Ş/g,'S').replace(/ü/g,'u').replace(/Ü/g,'U').replace(/[^\x20-\x7e]/g,'?');
 async function writePos(lat, lon) {
-  await link.cmd(`set put 206 ${fmt(lat)}`); await link.cmd(`set put 207 ${fmt(lon)}`);
-  $('konumOut').textContent = `Telsize yazıldı: ${fmt(lat)}, ${fmt(lon)}`; status('Konum telsize yazıldı.');
+  const dm = `${toAprsDm(lat, false)} ${toAprsDm(lon, true)}`;
+  // 1) APRS 1.9 aciksa canli BLE GPS satirini gonder ($GPS,lat,lon)
+  try { await link.write(`$GPS,${fmt(lat)},${fmt(lon)}\n`); } catch {}
+  // 2) APRS kapaliysa (ana ekrandaysa) sistem ayarlarina da kalici yaz
+  let savedSys = false;
+  try {
+    await link.cmd(`set put 206 ${fmt(lat)}`, 1500);
+    await link.cmd(`set put 207 ${fmt(lon)}`, 1500);
+    savedSys = true;
+  } catch {}
+  $('konumOut').textContent = savedSys
+    ? `Telsize kalıcı yazıldı: ${fmt(lat)}, ${fmt(lon)} (${dm})`
+    : `APRS 1.9'a canlı $GPS gönderildi: ${fmt(lat)}, ${fmt(lon)} (${dm})`;
+  status(savedSys ? 'Konum telsize kalıcı yazıldı.' : 'APRS 1.9 canlı GPS güncellendi!');
 }
 $('gpsBtn').onclick = () => {
   if (!navigator.geolocation) return alert('GPS desteklenmiyor.');
@@ -1336,9 +1368,9 @@ $('gpsBtn').onclick = () => {
   );
 };
 $('elleBtn').onclick = async () => {
-  const m = $('elle').value.match(/-?\d+(?:[.,]\d+)?/g);
-  if (!m || m.length < 2) return alert('İki sayı yaz: enlem, boylam');
-  try { await writePos(parseFloat(m[0].replace(',','.')), parseFloat(m[1].replace(',','.'))); } catch (e) { alert(e.message); }
+  const c = parseCoordPair($('elle').value);
+  if (!c) return alert('Google Harita koordinatı yapıştırın (ör. 38.71833, 35.54000)');
+  try { await writePos(c.lat, c.lon); } catch (e) { alert(e.message); }
 };
 
 let cevap = null;
